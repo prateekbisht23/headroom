@@ -789,7 +789,7 @@ const memo=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},keepLi
 function keep(){if(booted)memo('headroom.queue',tracks.filter(t=>t.key).map(t=>({key:t.key})))}
 /* artist, licence and a link back, as the licences ask */
 function credit(){const t=tracks[cur],e=$('by');e.hidden=!t?.lic;if(!t?.lic)return;const a=document.createElement('a');a.href=t.url;a.target='_blank';a.rel='noopener';a.textContent=t.artist+' on Audius';e.replaceChildren(a,', '+t.lic)}
-const VER=2,song=v=>({id:uid++,key:v.key,name:v.name,artist:v.artist,url:v.url,lic:v.lic,aud:v.aud,blob:v.blob,an:v.an?.v===VER?v.an:null,cues:v.cues,src:v.aud?()=>pull(v.aud):()=>v.blob.arrayBuffer()});
+const VER=2,song=v=>({id:uid++,key:v.key,name:v.name,artist:v.artist,url:v.url,lic:v.lic,aud:v.aud,blob:v.blob,an:v.an?.v===VER&&v.an.ai!==1?v.an:null,/* ai 1 was timed by a faulty model */cues:v.cues,src:v.aud?()=>pull(v.aud):()=>v.blob.arrayBuffer()});
 const row=t=>({...(t.key?{key:t.key}:{}),name:t.name,artist:t.artist,url:t.url,lic:t.lic,aud:t.aud,blob:t.blob,an:t.an,cues:t.cues});
 const save=async t=>{if(t.demo||t.site)return;const k=await store('readwrite',s=>s.put(row(t)));if(k!=null)t.key=k};
 /* listen to a song once: tempo, beats, key, loudness, structure. Kept with the song */
@@ -865,7 +865,7 @@ function nextUp(){const p=next?.p,e=$('nx'),kind={blend:'Blending into ',swap:'Q
  else if(want)e.textContent='Finding the right moment for '+want.name;else e.textContent=tracks.length>1?'Mixes are planned while you listen':tracks.length?'Queue another song to mix':'Open the library to queue some music'}
 /* ---------- AI mix: optional, downloaded only when switched on, and it all runs on this device ---------- */
 const ORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',HF='https://huggingface.co/';
-const models={beat:{url:HF+'ashudesai/songbird-models/resolve/main/small0.onnx',mb:10,size:1e7},stems:{url:HF+'timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx',mb:172,size:172e6}};
+const models={beat:{url:HF+'Andremi/audioweb-models/resolve/main/analysis/beat_this_small.onnx',size:4915083,sha:'6d9e1b3ebdb953b0bacf6755e6fa421e04e74709cdbe4abcc6f0e4b432c89f09'},stems:{url:HF+'timcsy/demucs-web-onnx/resolve/main/htdemucs_embedded.onnx',mb:172,size:172e6}};
 let aiMode='off',ai={beat:null,stems:null},aiSay='',aiBusy=false;
 const phone=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<800,canSplit=()=>!!navigator.gpu&&!phone;
 /* Beat This! (CPJKU, MIT): hears beats and first beats of the bar */
@@ -888,7 +888,9 @@ onmessage=async e=>{const{id,k,v}=e.data;try{if(k==='load'){p=new DemucsProcesso
 function helper(code,type){const w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})),{type}),wait={};let n=0;w.onmessage=e=>{const q=wait[e.data.id];delete wait[e.data.id];if(q)e.data.e?q[1](new Error(e.data.e)):q[0](e.data.r)};w.onerror=e=>{for(const i in wait){wait[i][1](new Error(e.message||'The AI could not start'));delete wait[i]}};return{ask:(k,v,tr=[])=>new Promise((a,b)=>{const id=++n;wait[id]=[a,b];w.postMessage({id,k,v},tr)}),end:()=>w.terminate()}}
 const vault=async()=>{try{return await caches.open('headroom-ai')}catch{return null}};
 async function fetchModel(m,label){const c=await vault(),old=await c?.match(m.url).catch(()=>null);if(old)return old.arrayBuffer();const q=await fetch(m.url);if(!q.ok)throw new Error('The download failed ('+q.status+')');const total=+q.headers.get('content-length')||m.size,parts=[];let got=0;for(const r=q.body.getReader();;){const{done,value}=await r.read();if(done)break;parts.push(value);got+=value.length;aiNote(label,Math.min(.99,got/total),got)}
- const all=new Blob(parts);if(all.size<1e6)throw new Error('The download was incomplete');try{await c?.put(m.url,new Response(all));navigator.storage?.persist?.()}catch{}return all.arrayBuffer()}
+ const all=new Blob(parts);if(all.size<1e6)throw new Error('The download was incomplete');if(m.sha&&[...new Uint8Array(await crypto.subtle.digest('SHA-256',await all.arrayBuffer()))].map(x=>x.toString(16).padStart(2,'0')).join('')!==m.sha)throw new Error('The downloaded model was not the expected one');
+ try{for(const k of await c?.keys()||[])if(!Object.values(models).some(x=>x.url===k.url))await c.delete(k)}catch{}
+try{await c?.put(m.url,new Response(all));navigator.storage?.persist?.()}catch{}return all.arrayBuffer()}
 function aiNote(v,p,got){aiSay=v;$('aib').hidden=p===undefined;if(p!==undefined){$('aibar').style.width=(p*100).toFixed(1)+'%';$('aimsg').textContent=v+', '+(got/1e6).toFixed(0)+' MB'}else $('aimsg').textContent=v}
 async function aiStart(k,label){if(ai[k])return;const m=models[k],b=await fetchModel(m,'Downloading '+label);aiNote('Starting '+label);const w=k==='beat'?helper(beatWork):helper(stemWork,'module');try{await w.ask('load',b,[b])}catch(e){w.end();throw e}ai[k]=w}
 async function setAi(mode){if(aiBusy)return;aiBusy=true;aiPaint();try{if(mode!=='off')await aiStart('beat','the beat model');if(mode==='full'){if(!canSplit()||!await navigator.gpu.requestAdapter().catch(()=>null))throw new Error('Splitting needs a computer with WebGPU, such as Chrome or Edge on a laptop');await aiStart('stems','the song splitter')}
@@ -896,14 +898,16 @@ async function setAi(mode){if(aiBusy)return;aiBusy=true;aiPaint();try{if(mode!==
  catch(e){aiBusy=false;aiMode=ai.stems?'full':ai.beat?'beat':'off';aiNote(e instanceof TypeError?"The download couldn't be reached from here. Check your connection, or open Headroom on its own site.":e.message+'. Headroom is using its normal mixing instead.');$('aib').hidden=true;aiPaint()}}
 /* fit one steady grid through the beats the model heard. Missed or doubled beats (long breaks have few) must not bend it,
    so this looks for the tempo whose grid the most beats agree on, rather than counting from beat to beat */
-function fitGrid({beats,downs}){if(beats.length<24)return null;const N=beats.length,D=beats[N-1]-beats[0]||1,gaps=beats.slice(1).map((b,i)=>b-beats[i]);let m=0,most=-1;for(const g of gaps){let c=0;for(const x of gaps)if(Math.abs(x-g)<.012)c++;if(c>most){most=c;m=g}}
+/* a working model hears a pulse: most gaps are one beat, half a beat or a few beats long. If they aren't, it is guessing and is ignored */
+const steadyEar=b=>{if(b.length<24)return false;const g=b.slice(1).map((v,i)=>v-b[i]);let m=0,most=0;for(const x of g){let c=0;for(const y of g)if(Math.abs(x-y)<.022)c++;if(c>most){most=c;m=x}}let k=0;for(const x of g)if([.5,1,2,3,4].some(q=>Math.abs(x-q*m)<.03+.03*q*m))k++;return m>.2&&m<1.2&&k/g.length>.6};
+function fitGrid({beats,downs}){if(!steadyEar(beats))return null;const N=beats.length,D=beats[N-1]-beats[0]||1,gaps=beats.slice(1).map((b,i)=>b-beats[i]);let m=0,most=-1;for(const g of gaps){let c=0;for(const x of gaps)if(Math.abs(x-g)<.012)c++;if(c>most){most=c;m=g}}
  let f=1/m,best=-1,ph=0;for(let x=.94/m,st=.06/D;x<=1.06/m;x+=st){let c=0,s=0;for(const b of beats){const a=2*Math.PI*b*x;c+=Math.cos(a);s+=Math.sin(a)}const q=Math.hypot(c,s);if(q>best){best=q;f=x;ph=Math.atan2(s,c)/(2*Math.PI)}}
  let p=1/f,a=ph*p;const err=()=>beats.map(b=>{const x=(b-a)/p;return(x-Math.round(x))*p});
  for(let k=0;k<4;k++){let n=0,mx=0,my=0,u=0,v=0;const e=err(),pts=[];beats.forEach((b,i)=>{if(Math.abs(e[i])<.05)pts.push([Math.round((b-a)/p),b])});if(pts.length<N*.3)break;n=pts.length;for(const[x,y]of pts){mx+=x/n;my+=y/n}for(const[x,y]of pts){u+=(x-mx)*(y-my);v+=(x-mx)**2}if(!v)break;p=u/v;a=my-p*mx}
  /* studio tempos are nearly always whole numbers: take one if the beats fit it just as well */
  const fit=()=>err().filter(e=>Math.abs(e)<.05).length/N,was=fit(),w=Math.round(60/p);if(Math.abs(60/p-w)<.12){const p0=p,a0=a;p=60/w;let c=0,s=0;for(const b of beats){const z=2*Math.PI*b/p;c+=Math.cos(z);s+=Math.sin(z)}a=Math.atan2(s,c)/(2*Math.PI)*p;if(fit()<was-.02){p=p0;a=a0}}
  /* counted twice as fast as anyone would nod: halve it */
- if(60/p>185){const odd=downs.filter(d=>Math.abs(Math.round((d-a)/p)%2)===1).length;if(odd>downs.length/2)a+=p;p*=2}
+ while(60/p>185){const odd=downs.filter(d=>Math.abs(Math.round((d-a)/p)%2)===1).length;if(odd>downs.length/2)a+=p;p*=2}
  /* beats exactly halfway are a doubled count, not a loose drummer */
  const good=fit(),half=beats.filter(b=>{const x=2*(b-a)/p;return Math.abs(x-Math.round(x))*p/2<.03}).length/N,vote=[0,0,0,0];for(const d of downs){const x=(d-a)/p;if(Math.abs(x-Math.round(x))*p<.06)vote[((Math.round(x)%4)+4)%4]++}const top=vote.indexOf(Math.max(...vote)),sure=vote[top]/(downs.length||1),bpm=60/p,bar=4*p;let off=(((a+top*p)%bar)+bar)%bar;if(off>bar-.04)off-=bar;return{bpm,off:Math.max(0,off),beat:p,sure,good,half,loose:good<.7&&half<.85}}
 /* the model hears to about a fiftieth of a second; settle on the actual hit by looking at where the sound jumps */
@@ -916,10 +920,11 @@ const inUse=t=>t===lead?.t||t===mixing?.t||t===parked?.spec.t;
 async function settle(t){if(!t.fresh||inUse(t))return;t.an=t.fresh;t.fresh=null;await save(t);list();shelf();if(!mixing&&on)replan()}
 /* the playing song and the next few first; songs streamed from Audius only when they are close, so nothing is fetched early */
 function retimeSoon(){for(const t of tracks)if(t.fresh)settle(t);if(!ai.beat)return;const q=[...tracks.slice(cur),...tracks.slice(0,cur)];q.forEach((t,i)=>{if(t.an&&(i<4||t===want||t.blob))retime(t)})}
-function retime(t){if(!ai.beat||!t||t.demo||t.an?.ai||t.fresh||t.timing)return;t.timing=1;timing=timing.then(async()=>{try{if(!ai.beat||!await ready(t)||!tracks.includes(t)||t.an.ai)return;if(!ctx)boot();const had=t.buf;await load(t);const b=buf(t),x=await mono22(b),g=fitGrid(await ai.beat.ask('hear',x));if(g){const o=g.off;snap(x,g);/* hits landing on the grid all the way through prove a steady song */if(g.punch>3)g.loose=false;if(g.loose)g.off=o}if(!had&&t!==lead?.t&&t!==next?.t)setTimeout(tidy);if(!g){t.an.ai=1;return save(t)}
+function retime(t){if(!ai.beat||!t||t.demo||t.an?.ai||t.fresh||t.timing)return;t.timing=1;timing=timing.then(async()=>{try{if(!ai.beat||!await ready(t)||!tracks.includes(t)||t.an.ai)return;if(!ctx)boot();const had=t.buf;await load(t);const b=buf(t),x=await mono22(b),g=fitGrid(await ai.beat.ask('hear',x));if(g){const o=g.off;snap(x,g);/* hits landing on the grid all the way through prove a steady song */if(g.punch>3)g.loose=false;if(g.loose)g.off=o}if(!had&&t!==lead?.t&&t!==next?.t)setTimeout(tidy);if(!g){t.an.ai=2;return save(t)}
+  /* counted double: go back to the speed the plain reading heard, and to its bar line */if(Math.abs(g.bpm/t.an.bpm-2)<.06){g.bpm/=2;g.beat*=2;g.sure=0}
   /* sure of the beat but not of the bar: keep the bar line Headroom had, moved onto the nearest beat */if(g.sure<.5){const bar=4*g.beat,k=Math.round((t.an.off-g.off)/g.beat);g.off=(((g.off+k*g.beat)%bar)+bar)%bar}
 
-  const fresh=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,g.bpm,g.off);fresh.ai=1;fresh.loose=g.loose;/* never move the grid under a song that's playing */t.fresh=fresh;await settle(t)}catch(e){console.warn('Smart timing',e.message)}finally{t.timing=0}})}
+  const fresh=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,g.bpm,g.off);fresh.ai=2;fresh.loose=g.loose;/* never move the grid under a song that's playing */t.fresh=fresh;await settle(t)}catch(e){console.warn('Smart timing',e.message)}finally{t.timing=0}})}
 /* split just the bars that will overlap, using exactly the audio both decks will play */
 async function at44(buffer,from,len){const o=new OfflineAudioContext(2,Math.ceil(len*44100),44100),s=o.createBufferSource();s.buffer=buffer;s.connect(o.destination);s.start(0,Math.max(0,from),len);return o.startRendering()}
 async function splitPart(b){const c=[0,1].map(i=>b.getChannelData(i).slice()),r=await ai.stems.ask('split',c,c.map(x=>x.buffer));return r.map(st=>{const q=ctx.createBuffer(2,st[0].length,44100);st.forEach((x,i)=>q.copyToChannel(x,i));return q})}
@@ -935,7 +940,7 @@ function playStems(st,p,A,B,t0,bar){const L=p.len,h=L/2,e=.02,run=(b,t,...pts)=>
  return[run(aD,a,[0,1],[x-e,1],[x,0]),run(aB,a,[0,1],[x-e,1],[x,0]),run(aO,a,[0,1],[far?h*.4:x-e,1],[far?x:alone?x:L*.95,0]),run(aV,a,[0,1],[v,1],[v+.5,0]),
   run(bD,b,[0,0],[h*.5,0],[x-1,.22],[x-e,.22],[alone?x:h-e,alone?0:.22],[h-e,alone?0:.22],[h,1]),run(bB,b,[0,0],[h-e,0],[h,1]),run(bO,b,[0,0],[far?h*.95:h*.1,0],[x-e,far?0:.7],[alone?x:h-e,alone?0:far?.1:.7],[h-e,alone?0:.7],[h,1]),run(bV,b,[0,0],[v+.4,0],[v+1,1])]}
 /* window */
-const aiChoices=[['off','Off','Today\'s mixing. Nothing to download.'],['beat','Smart timing','Hears beats and bars more accurately. About 25 MB.'],['full','Full AI mix','Also swaps drums, bass and vocals one at a time. About 200 MB more. Computers only.']];
+const aiChoices=[['off','Off','Today\'s mixing. Nothing to download.'],['beat','Smart timing','Hears beats and bars more accurately. About 20 MB.'],['full','Full AI mix','Also swaps drums, bass and vocals one at a time. About 200 MB more. Computers only.']];
 function aiPaint(){$('aiset').replaceChildren(...aiChoices.map(([k,n,d])=>{const no=k==='full'&&!canSplit();return el('button',{type:'button','aria-pressed':String(aiMode===k),disabled:aiBusy||no,onclick:()=>setAi(k)},el('b',{textContent:n}),el('small',{textContent:no?'Needs a computer with a recent Chrome or Edge.':d}))}));$('aidel').hidden=aiBusy||aiMode!=='off'}
 $('ai').onclick=()=>{aiPaint();$('aid').showModal()};$('aishut').onclick=()=>$('aid').close();$('aid').onclick=e=>{if(e.target===$('aid'))$('aid').close()};
 $('aidel').onclick=async()=>{try{await caches.delete('headroom-ai')}catch{}aiNote('Downloaded models removed from this device.')};
@@ -948,6 +953,6 @@ setMood(mood);size();frame();
  let order=null;try{order=JSON.parse(localStorage.getItem('headroom.queue'))}catch{}
  const mine=site.map(v=>({id:uid++,site:1,name:v.title||v.file,artist:v.artist,opt:v,an:null,src:async()=>{const q=await fetch('tracks/'+encodeURIComponent(v.file));if(!q.ok)throw 0;return q.arrayBuffer()}}));
  const back=(Array.isArray(order)?order:[]).map(o=>lib.find(t=>t.key===o?.key)).filter(Boolean);booted=true;
- if(mine.length||back.length)enqueue([...mine,...back]);else await demoQueue();cur=Math.max(0,tracks.findIndex(t=>t.an));list();shelf();nextUp();/* switched on last time and already downloaded: start again quietly */try{const m=localStorage.getItem('headroom.ai'),c=m&&m!=='off'&&await vault();if(c&&await c.match(models.beat.url))setAi(m==='full'&&canSplit()&&await c.match(models.stems.url)?'full':'beat')}catch{}})();aiPaint();
+ if(mine.length||back.length)enqueue([...mine,...back]);else await demoQueue();cur=Math.max(0,tracks.findIndex(t=>t.an));list();shelf();nextUp();/* switched on last time and already downloaded: start again quietly */try{const m=localStorage.getItem('headroom.ai'),c=m&&m!=='off'&&await vault();if(c&&(await c.keys()).some(k=>/beat_this_small|small0/.test(k.url)))setAi(m==='full'&&canSplit()&&await c.match(models.stems.url)?'full':'beat')}catch{}})();aiPaint();
 }
 </script></body></html>
