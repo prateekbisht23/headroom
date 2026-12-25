@@ -20,11 +20,11 @@ Open http://localhost:8000.
 |---|---|
 | `Space` | Play or stop |
 | `1` `2` `3` `4` | Crowd: jump, get low, open up, phones |
-| `Q` | Chop: sixteenths that jump from side to side |
+| `Q` | Chop: a gate opening and closing in time |
 | `W` | Loop. Tap for 4 bars, tap again to halve it. Hold to repeat the current beat |
-| `E` `R` | Space (a hall that opens slowly while held), riser (in the song's key) |
+| `R` | Riser |
 | `A` `S` `D` | Cut lows, mids, highs. Tap for a full cut, hold to cut gradually and leave it there, tap to undo |
-| `F` | Muffle. Tap for full, or hold to close it gradually and let go to open it |
+| `F` `E` | Muffle and space. They work the same way as the cuts |
 | `Z` `X` `C` `V` | Scratch, echo, rewind, boom |
 | `5` `6` `7` `8` | Cue points A to D. Empty sets one on the beat, set jumps to it. `Shift` clears |
 | `I` `O` `P` | Loop in, loop out, exit or go back into the loop |
