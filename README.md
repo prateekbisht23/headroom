@@ -18,12 +18,20 @@ Open http://localhost:8000.
 
 | Keys | What they do |
 |---|---|
-| `Space` / `Enter` | Play or stop / mix into the next track |
+| `Space` | Play or stop |
 | `1` `2` `3` `4` | Crowd: jump, get low, open up, phones |
-| `Q` `W` `E` `R` | Chop, loop the current beat, space (reverb), riser |
-| `A` `S` `D` `F` | Cut lows, mids, highs, or muffle. Tap to lock, hold for a moment |
-| `Z` `X` `C` `V` | Crowd woo, clap along, siren, air horn |
+| `Q` | Chop: sixteenths that jump from side to side |
+| `W` | Loop. Tap for 4 bars, tap again to halve it. Hold to repeat the current beat |
+| `E` `R` | Space (a hall that opens slowly while held), riser (in the song's key) |
+| `A` `S` `D` | Cut lows, mids, highs. Tap for a full cut, hold to cut gradually and leave it there, tap to undo |
+| `F` | Muffle. Tap for full, or hold to close it gradually and let go to open it |
+| `Z` `X` `C` `V` | Scratch, echo, rewind, boom |
+| `5` `6` `7` `8` | Cue points A to D. Empty sets one on the beat, set jumps to it. `Shift` clears |
+| `I` `O` `P` | Loop in, loop out, exit or go back into the loop |
+| `[` `]` | Halve or double the loop |
 | `←` `→` | Filter sweep. `↑` or `↓` resets it |
+
+Click the waveform to jump to a bar, or drag across it to loop a section. Click a song in the queue to line it up, or click it twice to mix into it now.
 
 Click someone in the crowd and they turn round.
 
@@ -70,17 +78,34 @@ No server, and no AI unless you switch it on. Each song is analysed once in the 
 - **Drop swap:** builds up in one song and lands on the drop of the next.
 - **Quick swap:** a short bass swap when the keys clash.
 - **Bridge:** drums that move from one tempo to the other when songs are more than 8% apart.
-- **Cut:** a filtered, reverberating cut when you ask for a far-off song by hand.
+- **Double drop:** both songs drop together, with the new one's bass and the old one's hook.
+
+### Showpieces
+
+Some moves are performed: the audio is built beforehand from the two real songs by moving a play position, as a hand moves a record. They work between songs that don't match, because the next song lands on its own big moment at its own tempo.
+
+| Move | What happens |
+|---|---|
+| Backspin, record stop | The record is pulled back or stopped, silence, then the next song |
+| Echo out | The song dissolves into echoes |
+| Scratch | The next song's first hit is scratched over the current beat |
+| Cue tease | The next song's hit is stabbed in and stuttered before it lands |
+| Loop roll | A bar is halved again and again, climbing in pitch and moving to the next tempo |
+| Tempo bend | The song is pitched to the next one's tempo until both run side by side |
+
+Every move that could work gets a score for tempo, key, energy, how recently it was used and how long since the last big moment. The best one wins. **Settings → DJ style** sets how often it shows off.
+
+**DJ picks** chooses the next song by where the set is (warming up, climbing, peaking or resting) and how well it mixes. Turn it off to play in your order.
 
 Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
 
 ## AI mix (optional)
 
-Off by default. The **AI mix** button downloads models once, keeps them in the browser, and runs them on the visitor's own device. Songs are never uploaded.
+Off by default. **Settings → AI mix** downloads models once, keeps them in the browser, and runs them on the visitor's own device. Songs are never uploaded.
 
 | Setting | What it adds | Download |
 |---|---|---|
 | Smart timing | [Beat This!](https://github.com/CPJKU/beat_this) finds beats and the first beat of each bar. Songs without a steady beat are cut in rather than blended | About 25 MB |
-| Full AI mix | [HTDemucs](https://github.com/facebookresearch/demucs) splits the bars that overlap, so drums, bass, melody and vocals change over separately. Needs WebGPU on a computer | About 200 MB more |
+| Full AI mix | [HTDemucs](https://github.com/facebookresearch/demucs) splits the bars that overlap, so drums, bass, melody and vocals change over separately. A voice can be left alone before the change, or ride over the next beat. Needs WebGPU on a computer | About 200 MB more |
 
 If a model can't load or a split isn't ready in time, the normal mixer carries on. Models come from Hugging Face ([beats](https://huggingface.co/ashudesai/songbird-models), [splitter](https://huggingface.co/timcsy/demucs-web-onnx)) and run with [ONNX Runtime Web](https://onnxruntime.ai) and [demucs-web](https://github.com/timcsy/demucs-web).
