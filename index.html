@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Headroom</title>
-<meta name="claude:search" content="A playable concept for a music room where an illustrated crowd, seen from behind, dances to the track in front of a DJ. A sixteen-pad controller that mirrors the keyboard cues the crowd, holds the drop, loops, echoes, cuts bands and plays sounds, several at once. Add your own audio files, import a playlist from Spotify, YouTube Music or SoundCloud, and the queue mixes itself. A music visualizer, DJ controller and auto-DJ.">
+<meta name="claude:search" content="A playable concept for a music room where an illustrated crowd, seen from behind, dances to the track in front of a DJ. A sixteen-pad controller that mirrors the keyboard cues the crowd, holds the drop, loops, echoes, cuts bands and plays sounds, several at once. Browse openly licensed music from Audius or add your own audio files, and the queue mixes itself. A music visualizer, DJ controller and auto-DJ.">
 <meta name="description" content="Play your music to an illustrated crowd of 150 people who feel every kick. Mix, loop and hold the drop from your keyboard.">
 <meta property="og:title" content="Headroom"><meta property="og:description" content="A room full of people who move to your music.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,6 +9,7 @@
 <style>
 :root{color-scheme:dark;--deck:#23040c;--line:#5b1a26;--ink:#ffe9e0;--soft:#d9a59c;--hot:#ff5a43;--on:#23040c}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
 body{background:var(--deck);color:var(--ink);font:500 16px/1.4 "Instrument Sans",system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;transition:background .6s}
 button,label.b{font:inherit;font-weight:600;color:var(--ink);background:none;border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -65,10 +66,11 @@ kbd{font:600 13px/1 "Instrument Sans",sans-serif;opacity:.75}
 #q [aria-current=true]{background:var(--line)}#q [aria-current=true] b{font-weight:600}#q .want b{color:var(--soft)}#q .want small{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 #q .x{width:36px;font-size:19px;color:var(--soft)}#q a{color:var(--soft);font-size:13px;padding:10px 6px}
 dialog{background:var(--deck);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:22px;width:min(520px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 32px));overflow-y:auto}dialog::backdrop{background:rgba(0,0,0,.6)}
-dialog h2{font:700 22px/1.1 Unbounded,sans-serif;margin:0}dialog p{margin:10px 0;color:var(--soft);font-size:15px}dialog .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#svc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 4px}#svc button[hidden]{display:none}#svc button{min-height:56px;white-space:normal;line-height:1.2;padding:6px}#svc [aria-pressed=true]{background:var(--ink);color:var(--on)}
-#pick{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto}#pick button{width:100%;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 8px;gap:12px}#pick span{overflow:hidden;text-overflow:ellipsis}#pick small{color:var(--soft);font-weight:500}
-#txt{width:100%;height:104px;background:color-mix(in srgb,var(--line) 40%,var(--deck));color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.4 "Instrument Sans",sans-serif;resize:vertical}#txt::placeholder{color:var(--soft)}
+dialog h2{font:700 22px/1.1 Unbounded,sans-serif;margin:0}dialog p{margin:8px 0;color:var(--soft);font-size:15px}dialog .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#find{display:flex;gap:8px;margin-top:14px}#find input{flex:1;height:44px;background:color-mix(in srgb,var(--line) 40%,var(--deck));color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:16px "Instrument Sans",sans-serif}#find input::placeholder{color:var(--soft)}
+#gen{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}#gen button{flex:none;min-height:36px;font-size:14px;padding:0 12px;border-radius:10px}#gen [aria-pressed=true]{background:var(--ink);color:var(--on)}
+#hits{list-style:none;margin:0;padding:0;height:min(300px,40vh);overflow-y:auto;border-top:1.5px solid var(--line)}#hits li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}#hits div{flex:1}#hits b,#hits small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hits b{font-weight:600;font-size:15px}#hits small{color:var(--soft);font-size:13px}#hits button{min-height:40px;padding:0 14px;font-size:14px}
+#by{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}#by a{color:inherit}
 #go{background:var(--hot);color:var(--on);border:0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 label.b input{position:absolute;opacity:0;width:1px;height:1px}
 @media(max-width:1120px){#desk{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#list{grid-area:2/1}#pads{grid-area:1/2/3/3}}
@@ -78,18 +80,19 @@ label.b input{position:absolute;opacity:0;width:1px;height:1px}
 </style>
 <section id="desk" aria-label="DJ controller">
 <div id="left"><div id="now"><button id="play" aria-label="Play" title="Space" disabled><svg viewBox="0 0 24 24"><path id="ico" d="M7 4l14 8-14 8z"/></svg></button>
-<div><div id="name">Loading demo tracks</div><canvas id="strip" aria-label="Track energy. Click to jump."></canvas></div>
+<div><div id="name">Loading demo tracks</div><span id="by" hidden></span><canvas id="strip" aria-label="Track energy. Click to jump."></canvas></div>
 <div id="bpm"><span id="bn">122</span><small>BPM</small></div></div>
 <div id="mid"><label for="fil">Filter<input id="fil" type="range" min="-1" max="1" step="0.01" value="0"><kbd>← →</kbd></label><button id="mix" disabled>Mix next <kbd>Enter</kbd></button></div>
 </div>
-<div id="list"><div><div id="bar"><b id="cnt">Queue</b><button id="open">Playlists</button><label class="b">Add files<input id="file" type="file" accept="audio/*" multiple></label></div><ol id="q" aria-label="Queue"></ol></div></div>
+<div id="list"><div><div id="bar"><b id="cnt">Queue</b><button id="open">Browse music</button><label class="b">Add files<input id="file" type="file" accept="audio/*" multiple></label></div><ol id="q" aria-label="Queue"></ol></div></div>
 <div id="pads" role="group" aria-label="Pads"></div>
 </section>
-<dialog id="pl" aria-labelledby="plh"><div class="top"><h2 id="plh">Bring in a playlist</h2><button id="shut">Close</button></div>
-<div id="svc"><button hidden data-s="spotify">Spotify</button><button hidden data-s="youtube">YouTube Music</button><button hidden data-s="soundcloud">SoundCloud</button></div>
-<p id="msg" role="status">Paste a tracklist to fill the queue, then add your own audio file for each song.</p><ol id="pick"></ol>
-<p><label for="txt">Paste a tracklist, one song per line</label></p><textarea id="txt" placeholder="Artist - Title"></textarea>
-<div class="acts"><button id="go">Add pasted songs</button><label class="b">Open CSV or M3U<input id="pf" type="file" accept=".csv,.m3u,.m3u8,.txt"></label></div></dialog>
+<dialog id="pl" aria-labelledby="plh"><div class="top"><h2 id="plh">Browse music</h2><button id="shut">Close</button></div>
+<form id="find"><input id="term" type="search" placeholder="Search, or paste an Audius playlist link" aria-label="Search music" autocomplete="off"><button id="go">Search</button></form>
+<div id="gen" role="group" aria-label="Genre"></div>
+<p id="msg" role="status">Loading</p><ol id="hits"></ol>
+<div class="acts"><button id="ten" hidden>Add first 10</button><button id="more" hidden>Look for more</button></div>
+<p>Full songs from Audius, only where the artist's licence allows changes.</p></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -364,10 +367,8 @@ function strip(f){const w=sc.clientWidth,h=34;if(sc.width!==Math.round(w*dpr)){s
 
 /* ---------- Controls ---------- */
 const nextI=()=>{for(let k=1;k<=tracks.length;k++){const i=(cur+k)%tracks.length;if(tracks[i].an)return i}return cur};
-function list(){const q=$('q'),top=q.scrollTop;$('cnt').textContent=tracks.length+(tracks.length===1?' track':' tracks');q.replaceChildren(...tracks.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');n.textContent=t.name;if(t.artist){const a=document.createElement('span');a.textContent='  '+t.artist;n.append(a)}const miss=t.want&&!t.src;b.className='go';if(miss)li.className='want';s.textContent=miss?'Add file':t.an?Math.round(t.an.bpm*10)/10:'Reading';b.append(n,s);b.disabled=!miss&&!t.an;if(i===cur&&t.an)b.setAttribute('aria-current',true);b.title=miss?'Choose the audio file for '+t.name:i===cur?'Playing':'Mix into this track';
- b.onclick=async()=>{if(miss){target=t;$('file').click();return}if(!on)await toggle();mixTo(tracks.indexOf(t))};li.append(b);
- if(miss&&t.url){const a=document.createElement('a');a.href=t.url;a.target='_blank';a.rel='noopener';a.textContent='Open';a.setAttribute('aria-label','Open '+t.name+' in '+(names[t.from]||'its service'));li.append(a)}
- if((t.src||t.want)&&!t.site){const x=document.createElement('button');x.textContent='×';x.className='x';x.setAttribute('aria-label','Remove '+t.name);x.disabled=i===cur&&!!lead||mixing?.i===i;x.onclick=()=>drops(t);li.append(x)}return li}));q.scrollTop=top;keep();
+function list(){const q=$('q'),top=q.scrollTop;$('cnt').textContent=tracks.length+(tracks.length===1?' track':' tracks');q.replaceChildren(...tracks.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');n.textContent=t.name;if(t.artist){const a=document.createElement('span');a.textContent='  '+t.artist;n.append(a)}b.className='go';s.textContent=t.an?Math.round(t.an.bpm*10)/10:'Loading';b.append(n,s);b.disabled=!t.an;if(i===cur&&t.an)b.setAttribute('aria-current',true);b.title=i===cur?'Playing':'Mix into this track';b.onclick=async()=>{if(!on)await toggle();mixTo(tracks.indexOf(t))};li.append(b);
+ if(t.src&&!t.site){const x=document.createElement('button');x.textContent='×';x.className='x';x.setAttribute('aria-label','Remove '+t.name);x.disabled=i===cur&&!!lead||mixing?.i===i;x.onclick=()=>drops(t);li.append(x)}return li}));q.scrollTop=top;keep();credit();
  $('name').textContent=tracks[cur]?.name||'';$('mix').disabled=!!mixing||tracks.filter(t=>t.an).length<2;$('play').disabled=!tracks[cur]?.an}
 async function toggle(){if(!ctx)boot();if(!on){await ctx.resume();if(!lead){busy='Loading '+tracks[cur].name;try{await load(tracks[cur])}finally{busy=false}if(!lead)startAt(cur)}on=true;tidy()}else{on=false;allOff();await ctx.suspend()}$('ico').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l14 8-14 8z');$('play').setAttribute('aria-label',on?'Pause':'Play')}
 $('play').onclick=toggle;$('mix').onclick=async()=>{if(!on)await toggle();mixTo(nextI())};
@@ -422,60 +423,44 @@ sc.onclick=e=>{const t=tracks[cur];if(!ctx||!t?.an||mixing||!lead)return;const r
 /* ---------- Songs: added ones are kept in this browser only, never uploaded ---------- */
 const db=new Promise(res=>{try{const q=indexedDB.open('headroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('songs',{keyPath:'key',autoIncrement:true});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}});
 const store=async(mode,fn)=>{const d=await db;if(!d)return null;return new Promise(res=>{try{const q=fn(d.transaction('songs',mode).objectStore('songs'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}})};
-const names={spotify:'Spotify',youtube:'YouTube Music',soundcloud:'SoundCloud'};let target=null,booted=false;
-/* queue order, and songs still waiting for a file, are remembered in this browser */
-function keep(){if(!booted)return;try{localStorage.setItem('headroom.queue',JSON.stringify(tracks.filter(t=>t.key||t.want&&!t.src).map(t=>t.key?{key:t.key,artist:t.artist}:{name:t.name,artist:t.artist,url:t.url,from:t.from})))}catch{}}
-const words=v=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[(\[](official|lyric|audio|video|feat|ft|hd|remaster)[^)\]]*[)\]]/g,' ').replace(/\b(feat|ft)\.? .*/,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-function match(name){const f=new Set(words(name));let best=null,top=0;for(const t of tracks){if(!t.want||t.src)continue;const w=words(t.name),a=words(t.artist||'');if(!w.length||!w.every(x=>f.has(x)))continue;const by=a.some(x=>x.length>1&&f.has(x));if(!by&&a.length&&w.length<2)continue;const v=w.length+(by?3:0);if(v>top){top=v;best=t}}return best}
-function wish(songs,from){let n=0;for(const v of songs){const name=String(v.name||'').trim().slice(0,200),artist=String(v.artist||'').trim().slice(0,200);if(!name||tracks.some(t=>t.name===name&&(t.artist||'')===artist))continue;tracks.push({id:uid++,want:1,name,artist,from,url:/^https:\/\//.test(v.url||'')?v.url:''});n++}list();return n}
-function purge(){if(!tracks.some(t=>t.src&&t.an))return;const c=tracks[cur];tracks=tracks.filter(t=>t.src||t.want||(t===c&&lead)||t===mixing?.B.t);cur=lead?Math.max(0,tracks.indexOf(c)):Math.max(0,tracks.findIndex(t=>t.an));if(mixing)mixing.i=tracks.indexOf(mixing.B.t)}
-function drops(t){const c=tracks[cur];if(t===target)target=null;tracks=tracks.filter(x=>x!==t);cur=Math.max(0,tracks.indexOf(c));if(mixing)mixing.i=tracks.indexOf(mixing.B.t);if(t.key)store('readwrite',s=>s.delete(t.key));list();if(!tracks.some(t=>t.src||t.an))demo()}
+let booted=false;
+/* queue order is remembered in this browser */
+function keep(){if(!booted)return;try{localStorage.setItem('headroom.queue',JSON.stringify(tracks.filter(t=>t.key).map(t=>({key:t.key}))))}catch{}}
+/* artist, licence and a link back, as the licences ask */
+function credit(){const t=tracks[cur],e=$('by');e.hidden=!t?.lic;if(!t?.lic)return;const a=document.createElement('a');a.href=t.url;a.target='_blank';a.rel='noopener';a.textContent=t.artist+' on Audius';e.replaceChildren(a,', '+t.lic)}
+function purge(){if(!tracks.some(t=>t.src&&t.an))return;const c=tracks[cur];tracks=tracks.filter(t=>t.src||(t===c&&lead)||t===mixing?.B.t);cur=lead?Math.max(0,tracks.indexOf(c)):Math.max(0,tracks.findIndex(t=>t.an));if(mixing)mixing.i=tracks.indexOf(mixing.B.t)}
+function drops(t){const c=tracks[cur];tracks=tracks.filter(x=>x!==t);cur=Math.max(0,tracks.indexOf(c));if(mixing)mixing.i=tracks.indexOf(mixing.B.t);if(t.key)store('readwrite',s=>s.delete(t.key));list();if(!tracks.some(t=>t.src||t.an))demo()}
 async function read(t,opt={}){busy='Reading '+t.name;list();try{if(!ctx)boot();const b=await ctx.decodeAudioData(await t.src());t.an=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,opt.bpm,opt.firstBeat);busy=false;purge();list();tidy();return true}
- catch{if(t.want)t.src=null;else tracks=tracks.filter(x=>x!==t);busy='Could not read '+t.name;list();await new Promise(r=>setTimeout(r,2500));busy=false}}
-async function add(files){for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|flac|ogg|aiff?)$/i.test(f.name))continue;const name=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s.-]+/,'');let t=target&&!target.src?target:match(name);target=null;if(t)t.src=()=>f.arrayBuffer();else{t={id:uid++,name,src:()=>f.arrayBuffer()};tracks.push(t)}if(await read(t)){t.key=await store('readwrite',s=>s.add({name:t.name,blob:f,an:t.an}));keep()}}if(!tracks.some(t=>t.src||t.an))demo()}
+ catch{tracks=tracks.filter(x=>x!==t);busy='Could not read '+t.name;list();await new Promise(r=>setTimeout(r,2500));busy=false}}
+async function add(files){for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|flac|ogg|aiff?)$/i.test(f.name))continue;const name=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s.-]+/,'');const t={id:uid++,name,src:()=>f.arrayBuffer()};tracks.push(t);if(await read(t)){t.key=await store('readwrite',s=>s.add({name:t.name,blob:f,an:t.an}));keep()}}if(!tracks.some(t=>t.src||t.an))demo()}
 /* songs shipped with the site, listed in tracks/tracks.json */
 async function siteSongs(){try{const q=await fetch('tracks/tracks.json');if(!q.ok)return[];const l=await q.json();return Array.isArray(l)?l.filter(x=>x&&typeof x.file==='string'):[]}catch{return[]}}
 async function demo(){const mine=demos.map(d=>({id:uid++,name:d.name}));tracks=[...mine,...tracks];cur=0;list();for(let i=0;i<3;i++){await pause();const t=mine[i];if(!tracks.includes(t))continue;const p=await synth(demos[i]);t.an=await analyse(p[0],p[1],SR,demos[i].bpm);t.pcm=p;list()}}
 $('file').onchange=e=>{add([...e.target.files]);e.target.value=''};addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();add([...e.dataTransfer.files])});
 
-/* ---------- Playlists: names and order only ---------- */
-const say2=v=>$('msg').textContent=v,here=()=>location.origin+location.pathname,b64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),rand=()=>b64(crypto.getRandomValues(new Uint8Array(48)));
-const ask=async(u,tok,scheme='Bearer')=>{const q=await fetch(u,{headers:{Authorization:scheme+' '+tok}});if(!q.ok)throw new Error(q.status);return q.json()};
-const services={
- spotify:{id:async()=>(await conf()).spotifyClientId,url:'https://accounts.spotify.com/authorize',scope:'playlist-read-private playlist-read-collaborative',
-  token:async(code,ver,id)=>{const q=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:here(),client_id:id,code_verifier:ver})});if(!q.ok)throw new Error(q.status);return(await q.json()).access_token},
-  lists:async t=>{const o=[];let u='https://api.spotify.com/v1/me/playlists?limit=50';while(u&&o.length<500){const d=await ask(u,t);o.push(...d.items.filter(Boolean).map(p=>({id:p.id,name:p.name,n:(p.items||p.tracks)?.total})));u=d.next}return o},
-  songs:async(t,p)=>{const o=[];let u=`https://api.spotify.com/v1/playlists/${encodeURIComponent(p.id)}/items?limit=50`;while(u&&o.length<500){const d=await ask(u,t);for(const i of d.items){const v=i.item||i.track;if(v?.name)o.push({name:v.name,artist:(v.artists||[]).map(a=>a.name).join(', '),url:v.external_urls?.spotify})}u=d.next}return o}},
- youtube:{id:async()=>(await conf()).googleClientId,url:'https://accounts.google.com/o/oauth2/v2/auth',scope:'https://www.googleapis.com/auth/youtube.readonly',implicit:1,
-  lists:async t=>{const o=[];let n='';do{const d=await ask('https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=50&pageToken='+n,t);o.push(...d.items.map(p=>({id:p.id,name:p.snippet.title,n:p.contentDetails?.itemCount})));n=d.nextPageToken||''}while(n&&o.length<500);return o},
-  songs:async(t,p)=>{const o=[];let n='';do{const d=await ask(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(p.id)}&pageToken=${n}`,t);for(const i of d.items){const v=i.snippet,own=v.videoOwnerChannelTitle;if(!own)continue;const m=/ - Topic$/.test(own)?null:v.title.match(/^(.+?) [-–] (.+)$/);o.push({name:m?m[2]:v.title,artist:m?m[1]:own.replace(/ - Topic$/,''),url:'https://music.youtube.com/watch?v='+encodeURIComponent(v.resourceId.videoId)})}n=d.nextPageToken||''}while(n&&o.length<500);return o}},
- soundcloud:{id:async()=>{const q=await fetch('api/soundcloud');return q.ok?(await q.json()).clientId:''},url:'https://secure.soundcloud.com/authorize',scope:'',
-  token:async(code,ver)=>{const q=await fetch('api/soundcloud',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier:ver,redirect:here()})});if(!q.ok)throw new Error(q.status);return(await q.json()).access_token},
-  lists:async t=>{const d=await ask('https://api.soundcloud.com/me/playlists?show_tracks=true&limit=50',t,'OAuth');return(d.collection||d).map(p=>({id:p.id,name:p.title,n:p.track_count,tracks:p.tracks||[]}))},
-  songs:async(t,p)=>p.tracks.filter(v=>v.title).map(v=>({name:v.title,artist:v.metadata_artist||v.user?.username,url:v.permalink_url}))}};
-let cf;const conf=()=>cf??=fetch('services.json').then(q=>q.ok?q.json():{}).catch(()=>({}));
-async function connect(k){for(const b of $('svc').children)b.setAttribute('aria-pressed',b.dataset.s===k);$('pick').replaceChildren();say2('Opening '+names[k]);const v=services[k];let id='';try{id=await v.id()}catch{}
- if(!id){say2(names[k]+" sign-in isn't switched on for this site yet. You can still export the playlist as a CSV or text list and add it here.");return}
- const state=rand(),ver=rand(),q=new URLSearchParams({client_id:id,redirect_uri:here(),response_type:v.implicit?'token':'code',state});if(v.scope)q.set('scope',v.scope);
- if(!v.implicit){q.set('code_challenge_method','S256');q.set('code_challenge',b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)))))}
- try{sessionStorage.setItem('headroom.auth',JSON.stringify({k,state,ver,id}))}catch{say2('Allow site storage in this browser to connect.');return}location.assign(v.url+'?'+q)}
-/* coming back from a sign-in: check it is ours, then list the playlists. The token is never stored */
-async function returned(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),state=q.get('state')||h.get('state');if(!state)return;history.replaceState(null,'',location.pathname);let a=null;try{a=JSON.parse(sessionStorage.getItem('headroom.auth'));sessionStorage.removeItem('headroom.auth')}catch{}
- $('pl').showModal();offer();if(!a||a.state!==state||!services[a.k]){say2('That sign-in could not be confirmed. Please connect again.');return}const v=services[a.k];for(const b of $('svc').children)b.setAttribute('aria-pressed',b.dataset.s===a.k);if(q.get('error')||h.get('error')){say2(names[a.k]+' was not connected.');return}
- say2('Getting your '+names[a.k]+' playlists');try{const tok=v.implicit?h.get('access_token'):await v.token(q.get('code'),a.ver,a.id),ls=await v.lists(tok);say2(ls.length?'Choose a playlist. Its songs go straight into the queue.':'No playlists found on that account.');
-  $('pick').replaceChildren(...ls.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('small');s.textContent=p.name;n.textContent=p.n??'';b.append(s,n);b.onclick=async()=>{b.disabled=true;say2('Adding '+p.name);try{done(wish(await v.songs(tok,p),a.k))}catch(e){say2('Could not read '+p.name+(e.message==='403'?'. '+names[a.k]+' did not allow it.':'. Try again.'))}b.disabled=false};li.append(b);return li}))}
- catch(e){say2(names[a.k]+(e.message==='403'?' has not allowed this account to use Headroom yet.':' did not answer. Please connect again.'))}}
-const done=n=>say2(n?n+(n===1?' song':' songs')+' added to the queue. Close this and use Add files to pick the audio. Files are matched by name.':'Those songs are already in the queue.');
-function parse(v){const L=v.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!L.length)return[];
- if(/^#EXTM3U/.test(L[0])||L.some(x=>/^#EXTINF/.test(x)))return L.filter(x=>/^#EXTINF/.test(x)).map(x=>line(x.replace(/^#EXTINF:[^,]*,/,'')));
- const cells=x=>{const o=[];let c='',q=false;for(let i=0;i<x.length;i++){const h=x[i];if(q){if(h==='"'){if(x[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){o.push(c);c=''}else c+=h}o.push(c);return o},hd=cells(L[0]).map(x=>x.trim().toLowerCase()),ni=hd.findIndex(x=>/^(track name|track|title|name|song)$/.test(x)),ai=hd.findIndex(x=>/^artist/.test(x));
- if(hd.length>1&&ni>=0)return L.slice(1).map(cells).map(c=>({name:c[ni],artist:ai>=0?c[ai]:''}));return L.map(line)}
-const line=x=>{const m=x.replace(/^\s*\d+[.)]\s+/,'').match(/^(.+?)\s+[-–—]\s+(.+)$/);return m?{artist:m[1],name:m[2]}:{name:x.replace(/^\s*\d+[.)]\s+/,'')}};
-/* only offer services that are set up */
-let shown;const offer=()=>shown??=Promise.all([...$('svc').children].map(async b=>{let id='';try{id=await services[b.dataset.s].id()}catch{}b.hidden=!id;return!!id}));
-$('open').onclick=async()=>{$('pl').showModal();const first=!shown;if((await offer()).some(Boolean)&&first&&!$('pick').children.length)say2("Connect to copy a playlist's track names and order. These services don't let other sites mix their audio, so you add your own file for each song.")};$('shut').onclick=()=>$('pl').close();$('pl').onclick=e=>{if(e.target===$('pl'))$('pl').close()};for(const b of $('svc').children)b.onclick=()=>connect(b.dataset.s);
-$('go').onclick=()=>{if(!$('txt').value.trim()){say2('Paste some songs in the box first.');$('txt').focus();return}const n=wish(parse($('txt').value).slice(0,500));done(n);if(n)$('txt').value=''};$('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)done(wish(parse(await f.text()).slice(0,500)))};
-$('file').addEventListener('cancel',()=>target=null);
+/* ---------- Music from Audius ---------- */
+const AU='https://api.audius.co/v1/',APP='app_name=Headroom',say2=v=>$('msg').textContent=v;
+const aud=async p=>{const q=await fetch(AU+p+(p.includes('?')?'&':'?')+APP);if(!q.ok)throw new Error(q.status);return(await q.json()).data};
+const pull=async id=>{const q=await fetch(AU+'tracks/'+encodeURIComponent(id)+'/stream?'+APP);if(!q.ok)throw new Error(q.status);return q.arrayBuffer()};
+/* a DJ mix changes a recording, so only Creative Commons licences without a no-derivatives term count */
+const okLic=v=>/\bCC[ -]?(BY|0)/i.test(v||'')&&!/-ND\b|no ?deriv/i.test(v),shortLic=v=>v.match(/\bCC[ -]?(BY|0)[A-Z -]*/i)[0].trim().toUpperCase();
+const usable=t=>t?.id&&t.title&&okLic(t.license)&&t.is_streamable!==false&&!t.is_stream_gated&&t.access?.stream!==false&&!t.is_delete&&t.duration>=60&&t.duration<=600;
+const genres=['House','Tech House','Deep House','Techno','Drum & Bass','Disco','Trap','Hip-Hop/Rap','Ambient'];
+let find={q:'',genre:'House',off:0,seen:0,hits:[],run:0,end:false};
+async function look(fresh){const f=fresh?find={q:$('term').value.trim(),genre:find.genre,off:0,seen:0,hits:[],run:find.run+1,end:false}:find,run=fresh?f.run:++f.run,goal=f.hits.length+25;if(fresh)show();$('more').hidden=true;say2('Looking for songs you can mix');
+ try{if(/^https?:\/\/(www\.)?audius\.co\//.test(f.q)){let d=await aud('resolve?url='+encodeURIComponent(f.q));d=Array.isArray(d)?d[0]:d;const l=d?.playlist_name!==undefined?await aud('playlists/'+encodeURIComponent(d.id)+'/tracks'):d?.title?[d]:[];if(find!==f||f.run!==run)return;f.seen=l.length;f.hits=l.filter(usable);f.end=true}
+  else for(let page=0;page<6&&f.hits.length<goal&&!f.end;page++){const p=new URLSearchParams({limit:100,offset:f.off,sort_method:'popular'});if(f.q)p.set('query',f.q);else p.append('genre',f.genre);const l=await aud('tracks/search?'+p);if(find!==f||f.run!==run)return;f.off+=100;f.seen+=l.length;if(!l.length)f.end=true;for(const t of l)if(usable(t)&&!f.hits.some(x=>x.id===t.id))f.hits.push(t);show();say2(f.hits.length+' found so far')}
+  show();say2(f.hits.length?`${f.hits.length} of ${f.seen} songs checked can be mixed.`:f.seen?`None of the ${f.seen} songs checked can be mixed. Try another genre or search.`:'Nothing found.')}
+ catch(e){if(find!==f)return;f.end=true;show();say2(e instanceof TypeError?"Audius can't be reached from here. On headroom.bishh.dev this shows songs to mix.":'Audius did not answer. Try again in a moment.')}
+ $('more').hidden=f.end}
+function show(){const f=find;for(const b of $('gen').children)b.setAttribute('aria-pressed',!f.q&&b.textContent===f.genre);$('ten').hidden=f.hits.length<2;
+ $('hits').replaceChildren(...f.hits.map(t=>{const li=document.createElement('li'),d=document.createElement('div'),n=document.createElement('b'),s=document.createElement('small'),b=document.createElement('button'),have=tracks.some(x=>x.aud===t.id);n.textContent=t.title;s.textContent=[t.user?.name||'Unknown artist',t.bpm?Math.round(t.bpm)+' BPM':'',shortLic(t.license)].filter(Boolean).join(', ');d.append(n,s);b.textContent=have?'Added':'Add';b.disabled=have;b.setAttribute('aria-label',(have?'Added ':'Add ')+t.title);b.onclick=()=>{b.textContent='Added';b.disabled=true;take([t])};li.append(d,b);return li}))}
+let line=Promise.resolve();
+function take(l){const add=l.filter(t=>!tracks.some(x=>x.aud===t.id)).map(t=>({id:uid++,aud:t.id,name:t.title,artist:t.user?.name||'Unknown artist',lic:shortLic(t.license),url:'https://audius.co'+(/^\//.test(t.permalink||'')?t.permalink:''),src:()=>pull(t.id)}));tracks.push(...add);list();show();
+ for(const t of add)line=line.then(async()=>{if(!tracks.includes(t))return;if(await read(t)&&tracks.includes(t)){t.key=await store('readwrite',s=>s.add({name:t.name,artist:t.artist,url:t.url,lic:t.lic,aud:t.aud,an:t.an}));keep()}})}
+for(const n of genres){const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{$('term').value='';find.genre=n;look(true)};$('gen').append(b)}
+$('open').onclick=()=>{$('pl').showModal();if(!find.seen)look(true)};$('shut').onclick=()=>$('pl').close();$('pl').onclick=e=>{if(e.target===$('pl'))$('pl').close()};
+$('find').onsubmit=e=>{e.preventDefault();look(true)};$('more').onclick=()=>look(false);$('ten').onclick=()=>take(find.hits.filter(t=>!tracks.some(x=>x.aud===t.id)).slice(0,10));
 
 const demos=[{name:'Demo one, warm house',bpm:122,root:57,seed:3,chords:[[0,3,7,10],[-4,0,3,7],[-2,2,5,9],[-5,-2,2,5]],bass:[[2,0,2],[6,0,2],[10,0,2],[13,12,1],[14,0,2]],riff:[[0,7],[3,10],[6,12],[11,7]]},
 {name:'Demo two, rolling',bpm:127,root:55,seed:5,chords:[[0,3,7,14],[0,3,8,12]],bass:[[1,0,1],[2,0,1],[3,0,1],[5,0,1],[6,0,1],[7,0,1],[9,0,1],[10,0,1],[11,0,1],[13,0,1],[14,3,1],[15,0,1]],riff:[[2,0],[5,3],[8,7],[10,3],[14,10]]},
@@ -484,10 +469,10 @@ new ResizeObserver(size).observe($('room'));{const n=document.createElement('can
 setMood(mood);size();frame();
 (async()=>{const saved=await store('readonly',q=>q.getAll())||[],site=await siteSongs();
  let order=[];try{order=JSON.parse(localStorage.getItem('headroom.queue'))||[]}catch{}
- const put=(v,a)=>tracks.push({id:uid++,key:v.key,name:v.name,artist:a,an:v.an,src:()=>v.blob.arrayBuffer()});
- for(const o of order){if(o.key){const v=saved.find(x=>x.key===o.key);if(v){put(v,o.artist);v.used=1}}else if(o.name)wish([o],o.from)}
+ const put=v=>tracks.push({id:uid++,key:v.key,name:v.name,artist:v.artist,url:v.url,lic:v.lic,aud:v.aud,an:v.an,src:v.aud?()=>pull(v.aud):()=>v.blob.arrayBuffer()});
+ for(const o of order){const v=saved.find(x=>x.key===o.key);if(v&&!v.used){put(v);v.used=1}}
  saved.forEach(v=>v.used||put(v));cur=Math.max(0,tracks.findIndex(t=>t.an));
  const mine=site.map(v=>({id:uid++,site:1,name:v.title?(v.artist?v.title+', '+v.artist:v.title):v.file,src:async()=>{const q=await fetch('tracks/'+encodeURIComponent(v.file));if(!q.ok)throw 0;return q.arrayBuffer()}}));
- tracks.unshift(...mine);if(mine.length)cur=0;list();for(let k=0;k<mine.length;k++)await read(mine[k],site[k]);booted=true;keep();returned();if(!tracks.some(t=>t.src))await demo()})();
+ tracks.unshift(...mine);if(mine.length)cur=0;list();for(let k=0;k<mine.length;k++)await read(mine[k],site[k]);booted=true;keep();if(!tracks.some(t=>t.src))await demo()})();
 }
 </script></body></html>
