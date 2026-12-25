@@ -18,18 +18,18 @@ Open http://localhost:8000.
 
 | Keys | What they do |
 |---|---|
-| `Space` / `Enter` | Play or pause / mix into the next track |
+| `Space` / `Enter` | Play or stop / mix into the next track |
 | `1` `2` `3` `4` | Crowd: jump, get low, open up, phones |
-| `Q` `W` `E` `R` | Hold drop, loop roll, echo, riser |
+| `Q` `W` `E` `R` | Chop, loop the current beat, space (reverb), riser |
 | `A` `S` `D` `F` | Cut lows, mids, highs, or muffle. Tap to lock, hold for a moment |
-| `Z` `X` `C` `V` | Clap, tom, crash, laser |
+| `Z` `X` `C` `V` | Crowd woo, clap along, siren, air horn |
 | `←` `→` | Filter sweep. `↑` or `↓` resets it |
 
 Click someone in the crowd and they turn round.
 
 ## Playing songs
 
-**Your own, privately.** Use **Add tracks** or drop audio files on the page. They are stored in your browser and are never uploaded.
+**Your own, privately.** Open the **Library** and use **Add files**, or drop audio files on the page. Songs and playlists are stored in your browser and are never uploaded.
 
 **For every visitor.** Put the audio in `tracks/` and list it in `tracks/tracks.json`:
 
@@ -48,14 +48,23 @@ With no songs, the page plays three short demo tracks generated in code.
 
 ## Music from Audius
 
-**Browse music** searches [Audius](https://audius.co) and shows only full songs whose Creative Commons licence allows changes, since a DJ mix changes a recording. Songs marked "All rights reserved" or "no derivatives" are left out. The artist, licence and a link are shown while a song plays.
+**Library → Find music** searches [Audius](https://audius.co) and shows only full songs whose Creative Commons licence allows changes, since a DJ mix changes a recording. Songs marked "All rights reserved" or "no derivatives" are left out. The artist, licence and a link are shown while a song plays.
 
 Audio is streamed from Audius when needed and isn't stored. Pasting an Audius playlist link loads the songs in it that can be mixed.
 
 Spotify, YouTube Music and SoundCloud aren't included because their rules don't let other apps mix their audio.
 
-## How it works
+## How the mixing works
 
-- Each track is analysed before it plays: tempo, beat grid, energy per bar and drops.
-- The next track is blended in when tempos are within 8%. Otherwise a drum bridge moves from one tempo to the other.
-- Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
+No AI and no server. Each song is analysed once in the browser: tempo, beat grid, musical key, loudness, energy per bar, phrases and drops. Then, while a song plays, the next mix is planned in the background.
+
+- **Where to leave:** a phrase boundary just before the energy falls, after the song has had its time. Set this with Short, Normal or Full.
+- **Where to enter:** lined up so the next song's strongest part arrives as the bass changes hands, skipping long intros.
+- **Tempo and key:** the next song is stretched to match without changing its pitch, then shifted by up to a semitone if that makes the keys agree. The tempo eases back afterwards.
+- **Blend:** lows, mids and highs are handed over separately. Only one bassline plays at a time.
+- **Drop swap:** builds up in one song and lands on the drop of the next.
+- **Quick swap:** a short bass swap when the keys clash.
+- **Bridge:** drums that move from one tempo to the other when songs are more than 8% apart.
+- **Cut:** a filtered, reverberating cut when you ask for a far-off song by hand.
+
+Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
