@@ -1,6 +1,6 @@
 # Headroom
 
-A room of 150 illustrated people who move to your music. Play a track, and the crowd nods on the kick, lifts on the hi-hat, braces for the drop and goes off when it lands. Mix, loop and hold the drop live from your keyboard.
+An illustrated crowd that moves to your music, in five venues. Play a track, and the crowd nods on the kick, lifts on the hi-hat, braces for the drop and goes off when it lands. Mix, loop and hold the drop live from your keyboard.
 
 **Live at [headroom.bishh.dev](https://headroom.bishh.dev)**
 
@@ -35,9 +35,28 @@ Click the waveform to jump to a bar, or drag across it to loop a section. Click 
 
 Click someone in the crowd and they turn round.
 
+## The venues
+
+| Venue | The set |
+|---|---|
+| Underground | A low, dark room with people on every side of the booth, and steel ribs that light up on the beat |
+| Rooftop | Golden hour over brick terraces, festoon lights and a folding table |
+| Mountain | Sunrise on a grassy ledge, speakers on tripods, tents behind |
+| Beach | Sunset over the sea, shade sails and a wooden booth |
+| Submerged | The abstract teal room |
+
+Each venue in `moods` holds its colours and layout; its drawing lives in `sets`.
+
 ## The crowd
 
-Each person picks from about 30 moves and changes every few bars. The mix of moves follows the music: waving, swaying and lighters in a breakdown, nodding and two-stepping in a groove, jumping at a peak, headbanging when it gets heavy. Now and then someone smokes, turns round to sing or gets lifted onto shoulders.
+Each bar of a song is checked for a beat you can feel, so people respond to what is playing:
+
+- **No beat or a breakdown:** slow swaying and drifting. Waving starts with one person and spreads until a group is in sync.
+- **A groove:** nodding, two-stepping, clapping, chatting.
+- **The last eight bars before a drop:** they go still and watch, and hands start to rise.
+- **The drop:** it spreads back from the booth. Heavy songs get headbanging, stomping and jumping; lighter ones get hands in the air.
+
+Everyone has favourite moves, avoids repeating them, and sometimes copies a friend. Now and then a few people film, someone smokes or turns round to sing.
 
 ## Playing songs
 
