@@ -31,7 +31,13 @@ Open http://localhost:8000.
 | `[` `]` | Halve or double the loop |
 | `←` `→` | Filter sweep. `↑` or `↓` resets it |
 
-Click the waveform to jump to a bar, or drag across it to loop a section. Click a song in the queue to line it up, or click it twice to mix into it now.
+### The close-up waveform
+
+A few bars at a time, for exact work. Drag the **In** and **Out** edges or a cue's flag to move them, drag the bar number strip inside a loop to move all of it, click to jump, and drag anywhere else to look around. Scroll or press `-` and `=` to zoom, from 1 beat to 32 bars.
+
+`,` and `.` nudge whatever is selected by 5 ms, and `Shift` with them moves it a step. The step, and what edges snap to, is set by **Snap**: beat, ¼ beat or off. While stopped, clicking moves the needle without starting the song.
+
+In the small overview, click to jump to a bar or drag across it to loop a section. Click a song in the queue to line it up, or click it twice to mix into it now.
 
 Click someone in the crowd and they turn round.
 
