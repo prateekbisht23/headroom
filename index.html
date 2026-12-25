@@ -258,7 +258,7 @@ function choose(A,b,now,mode){const a=A.t.an,z=b.an,r=fold(a.bpm,z.bpm),near=Mat
 const render=(b,p,A)=>{const barS=240/b.an.bpm/p.r;return matched(b,b.an.off+p.in*240/b.an.bpm,p.r,p.r===1?0:p.len*barS,p.r===1?0:8*barS,p.k)};
 let planNo=0;
 /* work out the next mix ahead of time, in the background */
-async function replan(late){const no=++planNo;next=null;if(!lead||mixing||!on)return;if(want&&(!tracks.includes(want)||want===lead.t)){want=null;hurry=false}const t=want?.an?want:tracks[nextI()],A=lead,mode=want&&t===want?(hurry?'now':'pick'):undefined;if(!t?.an||t===A.t)return nextUp();
+async function replan(late){const no=++planNo;next=null;setTimeout(retimeSoon);if(!lead||mixing||!on)return;if(want&&(!tracks.includes(want)||want===lead.t)){want=null;hurry=false}const t=want?.an?want:tracks[nextI()],A=lead,mode=want&&t===want?(hurry?'now':'pick'):undefined;if(!t?.an||t===A.t)return nextUp();
  try{await load(t);if(no!==planNo||lead!==A||mixing||!t.an)return;let p=choose(A,t,ctx.currentTime,mode);if(late&&!mode)p.out=Math.max(p.out,Math.ceil(A.beat(ctx.currentTime)/4+1));next={t,p};nextUp();const spec=await render(t,p,A);if(no!==planNo||lead!==A||mixing||!on)return;
   /* rendering took a moment: look again, and keep the plan if it still fits */
   if(mode){const n=ctx.currentTime,q=choose(A,t,n,mode);if(q.kind===p.kind&&q.in===p.in&&q.k===p.k&&q.len===p.len)p=q;else p.out=Math.max(p.out,Math.ceil(A.beat(n)/4+.15))}
@@ -304,7 +304,7 @@ function toggle(){return on?halt():play()}
 function ico(){$('ico').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l14 8-14 8z');$('play').setAttribute('aria-label',on?'Pause':'Play')}
 function legAt(x){let l=legs[0];for(const e of legs)if(e.from<=x)l=e;return l}
 const clockBeat=x=>{const l=legAt(x);if(!l)return x*122/60;if(l.deck)return l.deck.beat(x);const T=l.bridge;let k=0;while(k<31&&T[k+1]<=x)k++;return k+(x-T[k])/(T[k+1]-T[k])};
-function feel(x){const l=legAt(x);if(!l)return{l:.8,m:.6,h:.7,e:.6,to:99,bpm:122};
+function feel(x){const l=legAt(x);if(!l)return{l:.8,m:.6,h:.7,e:.6,to:99,bpm:tracks[cur]?.an?.bpm||122};
  if(l.bridge){const b=clamp(clockBeat(x),0,31.99);return{l:b<4||b>28?.1:.8,m:.2,h:.8,e:lerp(.35,.8,b/32),to:(32-b)/4,bpm:60/(l.bridge[(b|0)+1]-l.bridge[b|0])}}
  const a=l.deck.t.an,b=l.deck.beat(x),k=clamp(Math.floor(b),0,a.l.length-1),br=clamp(k>>2,0,a.bars-1),nx=a.drops.find(d=>d*4>b);
  return{l:a.l[k],m:a.m[k],h:a.h[k],e:a.en[br]??.4,to:nx===undefined?99:nx-b/4,bpm:l.deck.bpm(x),bar:Math.floor(b/4),a,frac:b/4/a.bars,left:a.bars-b/4,leg:l}}
@@ -622,11 +622,11 @@ const row=t=>({...(t.key?{key:t.key}:{}),name:t.name,artist:t.artist,url:t.url,l
 const save=async t=>{if(t.demo||t.site)return;const k=await store('readwrite',s=>s.put(row(t)));if(k!=null)t.key=k};
 /* listen to a song once: tempo, beats, key, loudness, structure. Kept with the song */
 function ready(t){return t.an?Promise.resolve(true):t.prep??=(line=line.then(async()=>{if(t.an)return true;t.state='Reading';list();
- try{if(!ctx)boot();const b=await ctx.decodeAudioData(await t.src());t.an=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,t.opt?.bpm,t.opt?.firstBeat);t.state='';await save(t);purge();list();if(!next&&!mixing)replan();retime(t);return true}
+ try{if(!ctx)boot();const b=await ctx.decodeAudioData(await t.src());t.an=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,t.opt?.bpm,t.opt?.firstBeat);t.state='';await save(t);purge();list();if(!next&&!mixing)replan();retimeSoon();return true}
  catch{t.state='Failed';tracks=tracks.filter(x=>x!==t||x===lead?.t);list();note("Couldn't load "+t.name);return false}finally{t.prep=null}}))}
 /* demos step aside once there's real music queued */
 function purge(now){if(!tracks.some(t=>!t.demo&&t.an))return;const hold=new Set([lead?.t,mixing?.t,parked?.spec.t,now]);if(!tracks.some(t=>t.demo&&!hold.has(t)))return;const c=tracks[cur];tracks=tracks.filter(t=>!t.demo||hold.has(t));cur=tracks.indexOf(c);if(cur<0)cur=Math.max(0,tracks.findIndex(t=>t.an))}
-function enqueue(l){const add=l.filter(t=>t&&!tracks.includes(t));if(!add.length)return 0;setTimeout(()=>add.forEach(t=>t.an&&retime(t)));const empty=!tracks.length;tracks.push(...add);if(empty)cur=0;add.forEach(t=>ready(t));purge();list();shelf();if(on)replan();return add.length}
+function enqueue(l){const add=l.filter(t=>t&&!tracks.includes(t));if(!add.length)return 0;setTimeout(retimeSoon);const empty=!tracks.length;tracks.push(...add);if(empty)cur=0;add.forEach(t=>ready(t));purge();list();shelf();if(on)replan();return add.length}
 function unqueue(t){const c=tracks[cur];tracks=tracks.filter(x=>x!==t);if(parked?.spec.t===t)parked=null;cur=Math.max(0,tracks.indexOf(c));if(want===t){want=null;hurry=false}if(next?.t===t)replan();list();shelf()}
 function clearQueue(){const stay=on?new Set([lead?.t,mixing?.t]):new Set();if(!on){parked=null;lead=null;legs=[];mixing=null}const c=tracks[cur];tracks=tracks.filter(t=>stay.has(t));cur=Math.max(0,tracks.indexOf(c));planNo++;next=null;want=null;hurry=false;list();shelf();nextUp()}
 async function addFiles(files,to){const got=[];for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|flac|ogg|aiff?)$/i.test(f.name))continue;const t=song({name:f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s.-]+/,''),blob:f});await save(t);lib.push(t);got.push(t);ready(t).then(shelf)}
@@ -718,7 +718,7 @@ async function fetchModel(m,label){const c=await vault(),old=await c?.match(m.ur
 function aiNote(v,p,got){aiSay=v;$('aib').hidden=p===undefined;if(p!==undefined){$('aibar').style.width=(p*100).toFixed(1)+'%';$('aimsg').textContent=v+', '+(got/1e6).toFixed(0)+' MB'}else $('aimsg').textContent=v}
 async function aiStart(k,label){if(ai[k])return;const m=models[k],b=await fetchModel(m,'Downloading '+label);aiNote('Starting '+label);const w=k==='beat'?helper(beatWork):helper(stemWork,'module');try{await w.ask('load',b,[b])}catch(e){w.end();throw e}ai[k]=w}
 async function setAi(mode){if(aiBusy)return;aiBusy=true;aiPaint();try{if(mode!=='off')await aiStart('beat','the beat model');if(mode==='full'){if(!canSplit()||!await navigator.gpu.requestAdapter().catch(()=>null))throw new Error('Splitting needs a computer with WebGPU, such as Chrome or Edge on a laptop');await aiStart('stems','the song splitter')}
-   if(mode!=='full'){ai.stems?.end();ai.stems=null}if(mode==='off'){ai.beat?.end();ai.beat=null}aiMode=mode;try{localStorage.setItem('headroom.ai',mode)}catch{}aiNote(mode==='off'?'':mode==='beat'?'Smart timing is on. Songs in your queue are being re-timed.':'Full AI mix is on. Each mix is prepared while you listen.');aiBusy=false;aiPaint();if(mode!=='off')for(const t of tracks)retime(t);if(!mixing)replan()}
+   if(mode!=='full'){ai.stems?.end();ai.stems=null}if(mode==='off'){ai.beat?.end();ai.beat=null}aiMode=mode;try{localStorage.setItem('headroom.ai',mode)}catch{}aiNote(mode==='off'?'':mode==='beat'?'Smart timing is on. Songs in your queue are being re-timed.':'Full AI mix is on. Each mix is prepared while you listen.');aiBusy=false;aiPaint();retimeSoon();if(!mixing)replan()}
  catch(e){aiBusy=false;aiMode=ai.stems?'full':ai.beat?'beat':'off';aiNote(e instanceof TypeError?"The download couldn't be reached from here. Check your connection, or open Headroom on its own site.":e.message+'. Headroom is using its normal mixing instead.');$('aib').hidden=true;aiPaint()}}
 /* fit one steady grid through the beats the model heard. Missed or doubled beats (long breaks have few) must not bend it,
    so this looks for the tempo whose grid the most beats agree on, rather than counting from beat to beat */
@@ -738,10 +738,14 @@ function snap(x,g){const H=44,F=22050/H,n=Math.floor(x.length/H),q=new Float32Ar
  const mean=sc.reduce((a,b)=>a+b,0)/sc.length;g.punch=top/(mean||1);if(top>1.5*mean){const o=g.off+at/F;g.off=o<-.01?o+4*g.beat:Math.max(0,o)}return g}
 async function mono22(b){const o=new OfflineAudioContext(1,Math.ceil(b.duration*22050),22050),s=o.createBufferSource();s.buffer=b;s.connect(o.destination);s.start();return(await o.startRendering()).getChannelData(0).slice()}
 let timing=Promise.resolve();
-function retime(t){if(!ai.beat||!t||t.demo||t.an?.ai||t.timing)return;t.timing=1;timing=timing.then(async()=>{try{if(!ai.beat||!await ready(t)||!tracks.includes(t)||t.an.ai)return;if(!ctx)boot();const had=t.buf;await load(t);const b=buf(t),x=await mono22(b),g=fitGrid(await ai.beat.ask('hear',x));if(g){const o=g.off;snap(x,g);/* hits landing on the grid all the way through prove a steady song */if(g.punch>3)g.loose=false;if(g.loose)g.off=o}if(!had&&t!==lead?.t&&t!==next?.t)setTimeout(tidy);if(!g){t.an.ai=1;return save(t)}
+const inUse=t=>t===lead?.t||t===mixing?.t||t===parked?.spec.t;
+async function settle(t){if(!t.fresh||inUse(t))return;t.an=t.fresh;t.fresh=null;await save(t);list();shelf();if(!mixing&&on)replan()}
+/* the playing song and the next few first; songs streamed from Audius only when they are close, so nothing is fetched early */
+function retimeSoon(){for(const t of tracks)if(t.fresh)settle(t);if(!ai.beat)return;const q=[...tracks.slice(cur),...tracks.slice(0,cur)];q.forEach((t,i)=>{if(t.an&&(i<4||t===want||t.blob))retime(t)})}
+function retime(t){if(!ai.beat||!t||t.demo||t.an?.ai||t.fresh||t.timing)return;t.timing=1;timing=timing.then(async()=>{try{if(!ai.beat||!await ready(t)||!tracks.includes(t)||t.an.ai)return;if(!ctx)boot();const had=t.buf;await load(t);const b=buf(t),x=await mono22(b),g=fitGrid(await ai.beat.ask('hear',x));if(g){const o=g.off;snap(x,g);/* hits landing on the grid all the way through prove a steady song */if(g.punch>3)g.loose=false;if(g.loose)g.off=o}if(!had&&t!==lead?.t&&t!==next?.t)setTimeout(tidy);if(!g){t.an.ai=1;return save(t)}
   /* sure of the beat but not of the bar: keep the bar line Headroom had, moved onto the nearest beat */if(g.sure<.5){const bar=4*g.beat,k=Math.round((t.an.off-g.off)/g.beat);g.off=(((g.off+k*g.beat)%bar)+bar)%bar}
 
-  const fresh=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,g.bpm,g.off);fresh.ai=1;fresh.loose=g.loose;/* never move the grid under a song that's playing */while(t===lead?.t||t===mixing?.t){if(!on)break;await new Promise(r=>setTimeout(r,1500));if(!ai.beat)return}if(t===parked?.spec.t)return;t.an=fresh;await save(t);list();shelf();if(!mixing&&on)replan()}catch(e){console.warn('Smart timing',e.message)}finally{t.timing=0}})}
+  const fresh=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,g.bpm,g.off);fresh.ai=1;fresh.loose=g.loose;/* never move the grid under a song that's playing */t.fresh=fresh;await settle(t)}catch(e){console.warn('Smart timing',e.message)}finally{t.timing=0}})}
 /* split just the bars that will overlap, using exactly the audio both decks will play */
 async function at44(buffer,from,len){const o=new OfflineAudioContext(2,Math.ceil(len*44100),44100),s=o.createBufferSource();s.buffer=buffer;s.connect(o.destination);s.start(0,Math.max(0,from),len);return o.startRendering()}
 async function splitPart(b){const c=[0,1].map(i=>b.getChannelData(i).slice()),r=await ai.stems.ask('split',c,c.map(x=>x.buffer));return r.map(st=>{const q=ctx.createBuffer(2,st[0].length,44100);st.forEach((x,i)=>q.copyToChannel(x,i));return q})}
