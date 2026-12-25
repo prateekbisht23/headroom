@@ -27,6 +27,10 @@ Open http://localhost:8000.
 
 Click someone in the crowd and they turn round.
 
+## The crowd
+
+Each person picks from about 30 moves and changes every few bars. The mix of moves follows the music: waving, swaying and lighters in a breakdown, nodding and two-stepping in a groove, jumping at a peak, headbanging when it gets heavy. Now and then someone smokes, turns round to sing or gets lifted onto shoulders.
+
 ## Playing songs
 
 **Your own, privately.** Open the **Library** and use **Add files**, or drop audio files on the page. Songs and playlists are stored in your browser and are never uploaded.
@@ -60,6 +64,7 @@ No AI and no server. Each song is analysed once in the browser: tempo, beat grid
 
 - **Where to leave:** a phrase boundary just before the energy falls, after the song has had its time. Set this with Short, Normal or Full.
 - **Where to enter:** lined up so the next song's strongest part arrives as the bass changes hands, skipping long intros.
+- **When you pick a song:** it lines up as next and waits for a good exit, usually within 16 bars. If the current song is about to drop, thin out or end, its last few bars loop under the mix. Click the song again to mix straight away.
 - **Tempo and key:** the next song is stretched to match without changing its pitch, then shifted by up to a semitone if that makes the keys agree. The tempo eases back afterwards.
 - **Blend:** lows, mids and highs are handed over separately. Only one bassline plays at a time.
 - **Drop swap:** builds up in one song and lands on the drop of the next.
