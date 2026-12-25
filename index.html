@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Headroom concept</title>
-<meta name="claude:search" content="A playable concept for a music room where an illustrated crowd, seen from behind, dances to the track in front of a DJ. A sixteen-pad controller that mirrors the keyboard cues the crowd, holds the drop, loops, echoes, cuts bands and plays sounds, several at once. Add your own audio files and the queue mixes itself. A music visualizer, DJ controller and auto-DJ.">
+<title>Headroom</title>
+<meta name="claude:search" content="A playable concept for a music room where an illustrated crowd, seen from behind, dances to the track in front of a DJ. A sixteen-pad controller that mirrors the keyboard cues the crowd, holds the drop, loops, echoes, cuts bands and plays sounds, several at once. Add your own audio files, import a playlist from Spotify, YouTube Music or SoundCloud, and the queue mixes itself. A music visualizer, DJ controller and auto-DJ.">
 <meta name="description" content="Play your music to an illustrated crowd of 150 people who feel every kick. Mix, loop and hold the drop from your keyboard.">
 <meta property="og:title" content="Headroom"><meta property="og:description" content="A room full of people who move to your music.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -30,8 +30,8 @@ h1{font:700 clamp(20px,3vw,30px)/1.05 Unbounded,sans-serif;margin:0}
 <header><h1>Headroom</h1><div id="moods" role="group" aria-label="Room"></div></header>
 <div id="say" role="status"><span>Warming up the room</span></div></main>
 <style>
-#desk{padding:12px 20px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 24px;max-width:1400px;width:100%;margin:auto;align-items:stretch}
-#left{display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#desk{padding:12px 20px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.72fr) minmax(0,1.15fr);gap:12px 22px;max-width:1500px;width:100%;margin:auto;align-items:stretch}
+#left{display:flex;flex-direction:column;justify-content:space-evenly;gap:8px}
 #now{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
 #play{--a:0deg;--p:0%;width:84px;height:84px;border-radius:50%;padding:0;border:0;color:var(--on);background:radial-gradient(circle,var(--hot) 0 27px,var(--deck) 28px 30px,var(--line) 31px 36px,transparent 36.5px),conic-gradient(var(--hot) var(--p),var(--line) 0);position:relative}
 #play::after{content:"";position:absolute;inset:7px;border-radius:50%;transform:rotate(var(--a));background:linear-gradient(var(--ink),var(--ink)) 50% 0/4px 8px no-repeat}
@@ -55,17 +55,24 @@ kbd{font:600 13px/1 "Instrument Sans",sans-serif;opacity:.75}
 #pads [aria-pressed=true]{background:var(--ink);color:var(--on);transform:scale(.965);box-shadow:none}
 #pads .crowd[aria-pressed=true]{background:var(--hot)}
 #pads i{position:absolute;inset:0;background:var(--hot);transform-origin:left;transform:scaleX(0)}#pads span,#pads kbd{position:relative}
-#row{display:flex;gap:8px;align-items:stretch}
-#q{flex:1;display:flex;align-items:center;overflow-x:auto;list-style:none;margin:0;padding:3px;scrollbar-width:none}
-#q li{display:flex;align-items:center;flex:none}
-#q button{flex-direction:column;align-items:flex-start;gap:0;line-height:1.25;padding:5px 12px;max-width:180px}
-#q b{font-weight:600;max-width:150px;overflow:hidden;text-overflow:ellipsis}#q small{font-size:13px;color:var(--soft);font-weight:500}
-#q .x{min-width:36px;padding:0;align-items:center;border:0;font-size:20px;color:var(--soft)}
-#q [aria-current=true]{background:var(--line)}
-#q em{font-style:normal;font-size:13px;color:var(--soft);padding:0 8px;border-bottom:2px solid var(--line)}
-#q em.br{border-bottom:2px dashed var(--hot);color:var(--ink)}
+#list{position:relative;min-height:128px}#list>div{position:absolute;inset:0;display:flex;flex-direction:column}
+#bar{display:flex;gap:6px;align-items:center;padding-bottom:6px}#bar b{flex:1;font-weight:600}#bar button,#bar label{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+#q{flex:1;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#q li{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+#q li>button{border:0;border-radius:0;min-height:40px;font-size:15px;padding:0 8px}
+#q .go{flex:1;justify-content:flex-start;gap:10px;text-align:left}#q .go:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+#q .go b{font-weight:500;overflow:hidden;text-overflow:ellipsis;flex:1}#q .go b span{color:var(--soft)}#q small{font-size:13px;color:var(--soft);font-weight:500;font-variant-numeric:tabular-nums}
+#q [aria-current=true]{background:var(--line)}#q [aria-current=true] b{font-weight:600}#q .want b{color:var(--soft)}#q .want small{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+#q .x{width:36px;font-size:19px;color:var(--soft)}#q a{color:var(--soft);font-size:13px;padding:10px 6px}
+dialog{background:var(--deck);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:22px;width:min(520px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 32px));overflow-y:auto}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{font:700 22px/1.1 Unbounded,sans-serif;margin:0}dialog p{margin:10px 0;color:var(--soft);font-size:15px}dialog .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}#svc button{min-height:56px;white-space:normal;line-height:1.2;padding:6px}#svc [aria-pressed=true]{background:var(--ink);color:var(--on)}
+#pick{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto}#pick button{width:100%;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 8px;gap:12px}#pick span{overflow:hidden;text-overflow:ellipsis}#pick small{color:var(--soft);font-weight:500}
+#txt{width:100%;height:104px;background:color-mix(in srgb,var(--line) 40%,var(--deck));color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.4 "Instrument Sans",sans-serif;resize:vertical}#txt::placeholder{color:var(--soft)}
+#go{background:var(--hot);color:var(--on);border:0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 label.b input{position:absolute;opacity:0;width:1px;height:1px}
-@media(max-width:820px){#desk{grid-template-columns:minmax(0,1fr);padding:10px 16px}#play{width:72px;height:72px;background:radial-gradient(circle,var(--hot) 0 22px,var(--deck) 23px 25px,var(--line) 26px 30px,transparent 30.5px),conic-gradient(var(--hot) var(--p),var(--line) 0)}#pads button{min-height:44px}}
+@media(max-width:1120px){#desk{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}#list{grid-area:2/1}#pads{grid-area:1/2/3/3}}
+@media(max-width:820px){#pads,#list{grid-area:auto}#desk{grid-template-columns:minmax(0,1fr);padding:10px 16px}#play{width:72px;height:72px;background:radial-gradient(circle,var(--hot) 0 22px,var(--deck) 23px 25px,var(--line) 26px 30px,transparent 30.5px),conic-gradient(var(--hot) var(--p),var(--line) 0)}#pads button{min-height:44px}}
 @media(max-width:560px){header{padding:12px 16px;flex-wrap:wrap}#moods button{padding:0 9px}#pads{gap:5px}#pads button{padding:4px 8px;font-size:14px}#bpm{font-size:20px}#now{gap:12px}}
 @media(pointer:coarse){kbd{display:none}#pads button{justify-content:center;text-align:center}}
 </style>
@@ -74,9 +81,15 @@ label.b input{position:absolute;opacity:0;width:1px;height:1px}
 <div><div id="name">Loading demo tracks</div><canvas id="strip" aria-label="Track energy. Click to jump."></canvas></div>
 <div id="bpm"><span id="bn">122</span><small>BPM</small></div></div>
 <div id="mid"><label for="fil">Filter<input id="fil" type="range" min="-1" max="1" step="0.01" value="0"><kbd>← →</kbd></label><button id="mix" disabled>Mix next <kbd>Enter</kbd></button></div>
-<div id="row"><ol id="q" aria-label="Queue"></ol><label class="b">Add tracks<input id="file" type="file" accept="audio/*" multiple></label></div></div>
+</div>
+<div id="list"><div><div id="bar"><b id="cnt">Queue</b><button id="open">Playlists</button><label class="b">Add files<input id="file" type="file" accept="audio/*" multiple></label></div><ol id="q" aria-label="Queue"></ol></div></div>
 <div id="pads" role="group" aria-label="Pads"></div>
 </section>
+<dialog id="pl" aria-labelledby="plh"><div class="top"><h2 id="plh">Bring in a playlist</h2><button id="shut">Close</button></div>
+<div id="svc"><button data-s="spotify">Spotify</button><button data-s="youtube">YouTube Music</button><button data-s="soundcloud">SoundCloud</button></div>
+<p id="msg" role="status">Connect to copy a playlist's track names and order. These services don't let other sites mix their audio, so you add your own file for each song.</p><ol id="pick"></ol>
+<p><label for="txt">Or paste a tracklist, one song per line</label></p><textarea id="txt" placeholder="Artist - Title"></textarea>
+<div class="acts"><button id="go">Add to queue</button><label class="b">Open CSV or M3U<input id="pf" type="file" accept=".csv,.m3u,.m3u8,.txt"></label></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -351,8 +364,10 @@ function strip(f){const w=sc.clientWidth,h=34;if(sc.width!==Math.round(w*dpr)){s
 
 /* ---------- Controls ---------- */
 const nextI=()=>{for(let k=1;k<=tracks.length;k++){const i=(cur+k)%tracks.length;if(tracks[i].an)return i}return cur};
-function list(){const q=$('q');q.replaceChildren(...tracks.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');n.textContent=t.name;s.textContent=t.an?Math.round(t.an.bpm*10)/10+' BPM':'Reading';b.append(n,s);b.disabled=!t.an;b.setAttribute('aria-current',i===cur);b.title=i===cur?'Playing':'Mix into this track';b.onclick=async()=>{if(!on)await toggle();if(i!==cur)mixTo(i)};li.append(b);if(t.src&&!t.site){const x=document.createElement('button');x.textContent='×';x.className='x';x.setAttribute('aria-label','Remove '+t.name);x.disabled=i===cur&&!!lead||mixing?.i===i;x.onclick=()=>drops(t);li.append(x)}
- const nx=tracks[i+1];if(nx?.an&&t.an){const e=document.createElement('em'),k=plan(t,nx);e.textContent=k;if(k==='bridge')e.className='br';li.append(e)}return li}));
+function list(){const q=$('q'),top=q.scrollTop;$('cnt').textContent=tracks.length+(tracks.length===1?' track':' tracks');q.replaceChildren(...tracks.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');n.textContent=t.name;if(t.artist){const a=document.createElement('span');a.textContent='  '+t.artist;n.append(a)}const miss=t.want&&!t.src;b.className='go';if(miss)li.className='want';s.textContent=miss?'Add file':t.an?Math.round(t.an.bpm*10)/10:'Reading';b.append(n,s);b.disabled=!miss&&!t.an;if(i===cur&&t.an)b.setAttribute('aria-current',true);b.title=miss?'Choose the audio file for '+t.name:i===cur?'Playing':'Mix into this track';
+ b.onclick=async()=>{if(miss){target=t;$('file').click();return}if(!on)await toggle();mixTo(tracks.indexOf(t))};li.append(b);
+ if(miss&&t.url){const a=document.createElement('a');a.href=t.url;a.target='_blank';a.rel='noopener';a.textContent='Open';a.setAttribute('aria-label','Open '+t.name+' in '+(names[t.from]||'its service'));li.append(a)}
+ if((t.src||t.want)&&!t.site){const x=document.createElement('button');x.textContent='×';x.className='x';x.setAttribute('aria-label','Remove '+t.name);x.disabled=i===cur&&!!lead||mixing?.i===i;x.onclick=()=>drops(t);li.append(x)}return li}));q.scrollTop=top;keep();
  $('name').textContent=tracks[cur]?.name||'';$('mix').disabled=!!mixing||tracks.filter(t=>t.an).length<2;$('play').disabled=!tracks[cur]?.an}
 async function toggle(){if(!ctx)boot();if(!on){await ctx.resume();if(!lead){busy='Loading '+tracks[cur].name;try{await load(tracks[cur])}finally{busy=false}if(!lead)startAt(cur)}on=true;tidy()}else{on=false;allOff();await ctx.suspend()}$('ico').setAttribute('d',on?'M6 4h4v16H6zM14 4h4v16h-4z':'M7 4l14 8-14 8z');$('play').setAttribute('aria-label',on?'Pause':'Play')}
 $('play').onclick=toggle;$('mix').onclick=async()=>{if(!on)await toggle();mixTo(nextI())};
@@ -389,7 +404,7 @@ function release(i,from,force){const[id,,,type,,up]=P4[i],q=src[id];if(!q?.delet
 P4.forEach(([id,label,key,type],i)=>{const b=document.createElement('button'),a=document.createElement('i'),s=document.createElement('span'),k=document.createElement('kbd');s.textContent=label;k.textContent=key;if(id==='hold')b.append(a);b.append(s,k);b.className=type;b.setAttribute('aria-pressed',false);b.setAttribute('aria-keyshortcuts',key);padEl[id]=b;byKey[/\d/.test(key)?'Digit'+key:'Key'+key]=i;
  b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(i,'p'+e.pointerId)};b.onpointerup=b.onpointercancel=e=>release(i,'p'+e.pointerId);b.oncontextmenu=e=>e.preventDefault();
  b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(i,'f')}};b.onkeyup=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();release(i,'f')}};b.onblur=()=>release(i,'f');$('pads').append(b)});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;const i=byKey[e.code],a=document.activeElement,nat=a?.matches?.('button,#file,#c')&&a.matches(':focus-visible');
+addEventListener('keydown',e=>{if($('pl').open||e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented)return;const i=byKey[e.code],a=document.activeElement,nat=a?.matches?.('button,#file,#c')&&a.matches(':focus-visible');
  if(i!==undefined){e.preventDefault();if(!e.repeat)press(i,'k');return}
  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();pad[e.code==='ArrowLeft'?'left':'right']=true}else if(e.code==='ArrowDown'||e.code==='ArrowUp'){e.preventDefault();$('fil').value=0}
  else if(e.code==='Space'&&!nat){e.preventDefault();if(!e.repeat&&!$('play').disabled)toggle()}else if(e.code==='Enter'&&!nat){e.preventDefault();if(!e.repeat&&!$('mix').disabled)$('mix').onclick()}});
@@ -407,15 +422,58 @@ sc.onclick=e=>{const t=tracks[cur];if(!ctx||!t?.an||mixing||!lead)return;const r
 /* ---------- Songs: added ones are kept in this browser only, never uploaded ---------- */
 const db=new Promise(res=>{try{const q=indexedDB.open('headroom',1);q.onupgradeneeded=()=>q.result.createObjectStore('songs',{keyPath:'key',autoIncrement:true});q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}});
 const store=async(mode,fn)=>{const d=await db;if(!d)return null;return new Promise(res=>{try{const q=fn(d.transaction('songs',mode).objectStore('songs'));q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)}catch{res(null)}})};
-function purge(){if(!tracks.some(t=>t.src&&t.an))return;const c=tracks[cur];tracks=tracks.filter(t=>t.src||(t===c&&lead)||t===mixing?.B.t);cur=Math.max(0,tracks.indexOf(c));if(mixing)mixing.i=tracks.indexOf(mixing.B.t)}
-function drops(t){const c=tracks[cur];tracks=tracks.filter(x=>x!==t);cur=Math.max(0,tracks.indexOf(c));if(mixing)mixing.i=tracks.indexOf(mixing.B.t);if(t.key)store('readwrite',s=>s.delete(t.key));list();if(!tracks.length)demo()}
+const names={spotify:'Spotify',youtube:'YouTube Music',soundcloud:'SoundCloud'};let target=null,booted=false;
+/* queue order, and songs still waiting for a file, are remembered in this browser */
+function keep(){if(!booted)return;try{localStorage.setItem('headroom.queue',JSON.stringify(tracks.filter(t=>t.key||t.want&&!t.src).map(t=>t.key?{key:t.key,artist:t.artist}:{name:t.name,artist:t.artist,url:t.url,from:t.from})))}catch{}}
+const words=v=>v.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[(\[](official|lyric|audio|video|feat|ft|hd|remaster)[^)\]]*[)\]]/g,' ').replace(/\b(feat|ft)\.? .*/,'').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+function match(name){const f=new Set(words(name));let best=null,top=0;for(const t of tracks){if(!t.want||t.src)continue;const w=words(t.name),a=words(t.artist||'');if(!w.length||!w.every(x=>f.has(x)))continue;const by=a.some(x=>x.length>1&&f.has(x));if(!by&&a.length&&w.length<2)continue;const v=w.length+(by?3:0);if(v>top){top=v;best=t}}return best}
+function wish(songs,from){let n=0;for(const v of songs){const name=String(v.name||'').trim().slice(0,200),artist=String(v.artist||'').trim().slice(0,200);if(!name||tracks.some(t=>t.name===name&&(t.artist||'')===artist))continue;tracks.push({id:uid++,want:1,name,artist,from,url:/^https:\/\//.test(v.url||'')?v.url:''});n++}list();return n}
+function purge(){if(!tracks.some(t=>t.src&&t.an))return;const c=tracks[cur];tracks=tracks.filter(t=>t.src||t.want||(t===c&&lead)||t===mixing?.B.t);cur=lead?Math.max(0,tracks.indexOf(c)):Math.max(0,tracks.findIndex(t=>t.an));if(mixing)mixing.i=tracks.indexOf(mixing.B.t)}
+function drops(t){const c=tracks[cur];if(t===target)target=null;tracks=tracks.filter(x=>x!==t);cur=Math.max(0,tracks.indexOf(c));if(mixing)mixing.i=tracks.indexOf(mixing.B.t);if(t.key)store('readwrite',s=>s.delete(t.key));list();if(!tracks.some(t=>t.src||t.an))demo()}
 async function read(t,opt={}){busy='Reading '+t.name;list();try{if(!ctx)boot();const b=await ctx.decodeAudioData(await t.src());t.an=await analyse(b.getChannelData(0),b.getChannelData(b.numberOfChannels>1?1:0),b.sampleRate,opt.bpm,opt.firstBeat);busy=false;purge();list();tidy();return true}
- catch{tracks=tracks.filter(x=>x!==t);busy='Could not read '+t.name;list();await new Promise(r=>setTimeout(r,2500));busy=false}}
-async function add(files){for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|flac|ogg|aiff?)$/i.test(f.name))continue;const t={id:uid++,name:f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s.-]+/,''),src:()=>f.arrayBuffer()};tracks.push(t);if(await read(t))t.key=await store('readwrite',s=>s.add({name:t.name,blob:f,an:t.an}))}if(!tracks.length)demo()}
+ catch{if(t.want)t.src=null;else tracks=tracks.filter(x=>x!==t);busy='Could not read '+t.name;list();await new Promise(r=>setTimeout(r,2500));busy=false}}
+async function add(files){for(const f of files){if(!/^audio\//.test(f.type)&&!/\.(mp3|wav|m4a|aac|flac|ogg|aiff?)$/i.test(f.name))continue;const name=f.name.replace(/\.[^.]+$/,'').replace(/^\d+[\s.-]+/,'');let t=target&&!target.src?target:match(name);target=null;if(t)t.src=()=>f.arrayBuffer();else{t={id:uid++,name,src:()=>f.arrayBuffer()};tracks.push(t)}if(await read(t)){t.key=await store('readwrite',s=>s.add({name:t.name,blob:f,an:t.an}));keep()}}if(!tracks.some(t=>t.src||t.an))demo()}
 /* songs shipped with the site, listed in tracks/tracks.json */
 async function siteSongs(){try{const q=await fetch('tracks/tracks.json');if(!q.ok)return[];const l=await q.json();return Array.isArray(l)?l.filter(x=>x&&typeof x.file==='string'):[]}catch{return[]}}
-async function demo(){tracks=demos.map(d=>({id:uid++,name:d.name}));cur=0;const mine=[...tracks];list();for(let i=0;i<3;i++){await pause();const t=mine[i];if(!tracks.includes(t))continue;const p=await synth(demos[i]);t.an=await analyse(p[0],p[1],SR,demos[i].bpm);t.pcm=p;list()}}
+async function demo(){const mine=demos.map(d=>({id:uid++,name:d.name}));tracks=[...mine,...tracks];cur=0;list();for(let i=0;i<3;i++){await pause();const t=mine[i];if(!tracks.includes(t))continue;const p=await synth(demos[i]);t.an=await analyse(p[0],p[1],SR,demos[i].bpm);t.pcm=p;list()}}
 $('file').onchange=e=>{add([...e.target.files]);e.target.value=''};addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();add([...e.dataTransfer.files])});
+
+/* ---------- Playlists: names and order only ---------- */
+const say2=v=>$('msg').textContent=v,here=()=>location.origin+location.pathname,b64=a=>btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),rand=()=>b64(crypto.getRandomValues(new Uint8Array(48)));
+const ask=async(u,tok,scheme='Bearer')=>{const q=await fetch(u,{headers:{Authorization:scheme+' '+tok}});if(!q.ok)throw new Error(q.status);return q.json()};
+const services={
+ spotify:{id:async()=>(await conf()).spotifyClientId,url:'https://accounts.spotify.com/authorize',scope:'playlist-read-private playlist-read-collaborative',
+  token:async(code,ver,id)=>{const q=await fetch('https://accounts.spotify.com/api/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:here(),client_id:id,code_verifier:ver})});if(!q.ok)throw new Error(q.status);return(await q.json()).access_token},
+  lists:async t=>{const o=[];let u='https://api.spotify.com/v1/me/playlists?limit=50';while(u&&o.length<500){const d=await ask(u,t);o.push(...d.items.filter(Boolean).map(p=>({id:p.id,name:p.name,n:(p.items||p.tracks)?.total})));u=d.next}return o},
+  songs:async(t,p)=>{const o=[];let u=`https://api.spotify.com/v1/playlists/${encodeURIComponent(p.id)}/items?limit=50`;while(u&&o.length<500){const d=await ask(u,t);for(const i of d.items){const v=i.item||i.track;if(v?.name)o.push({name:v.name,artist:(v.artists||[]).map(a=>a.name).join(', '),url:v.external_urls?.spotify})}u=d.next}return o}},
+ youtube:{id:async()=>(await conf()).googleClientId,url:'https://accounts.google.com/o/oauth2/v2/auth',scope:'https://www.googleapis.com/auth/youtube.readonly',implicit:1,
+  lists:async t=>{const o=[];let n='';do{const d=await ask('https://www.googleapis.com/youtube/v3/playlists?part=snippet,contentDetails&mine=true&maxResults=50&pageToken='+n,t);o.push(...d.items.map(p=>({id:p.id,name:p.snippet.title,n:p.contentDetails?.itemCount})));n=d.nextPageToken||''}while(n&&o.length<500);return o},
+  songs:async(t,p)=>{const o=[];let n='';do{const d=await ask(`https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=50&playlistId=${encodeURIComponent(p.id)}&pageToken=${n}`,t);for(const i of d.items){const v=i.snippet,own=v.videoOwnerChannelTitle;if(!own)continue;const m=/ - Topic$/.test(own)?null:v.title.match(/^(.+?) [-–] (.+)$/);o.push({name:m?m[2]:v.title,artist:m?m[1]:own.replace(/ - Topic$/,''),url:'https://music.youtube.com/watch?v='+encodeURIComponent(v.resourceId.videoId)})}n=d.nextPageToken||''}while(n&&o.length<500);return o}},
+ soundcloud:{id:async()=>{const q=await fetch('api/soundcloud');return q.ok?(await q.json()).clientId:''},url:'https://secure.soundcloud.com/authorize',scope:'',
+  token:async(code,ver)=>{const q=await fetch('api/soundcloud',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier:ver,redirect:here()})});if(!q.ok)throw new Error(q.status);return(await q.json()).access_token},
+  lists:async t=>{const d=await ask('https://api.soundcloud.com/me/playlists?show_tracks=true&limit=50',t,'OAuth');return(d.collection||d).map(p=>({id:p.id,name:p.title,n:p.track_count,tracks:p.tracks||[]}))},
+  songs:async(t,p)=>p.tracks.filter(v=>v.title).map(v=>({name:v.title,artist:v.metadata_artist||v.user?.username,url:v.permalink_url}))}};
+let cf;const conf=()=>cf??=fetch('services.json').then(q=>q.ok?q.json():{}).catch(()=>({}));
+async function connect(k){for(const b of $('svc').children)b.setAttribute('aria-pressed',b.dataset.s===k);$('pick').replaceChildren();say2('Opening '+names[k]);const v=services[k];let id='';try{id=await v.id()}catch{}
+ if(!id){say2(names[k]+" sign-in isn't switched on for this site yet. You can still export the playlist as a CSV or text list and add it here.");return}
+ const state=rand(),ver=rand(),q=new URLSearchParams({client_id:id,redirect_uri:here(),response_type:v.implicit?'token':'code',state});if(v.scope)q.set('scope',v.scope);
+ if(!v.implicit){q.set('code_challenge_method','S256');q.set('code_challenge',b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)))))}
+ try{sessionStorage.setItem('headroom.auth',JSON.stringify({k,state,ver,id}))}catch{say2('Allow site storage in this browser to connect.');return}location.assign(v.url+'?'+q)}
+/* coming back from a sign-in: check it is ours, then list the playlists. The token is never stored */
+async function returned(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),state=q.get('state')||h.get('state');if(!state)return;history.replaceState(null,'',location.pathname);let a=null;try{a=JSON.parse(sessionStorage.getItem('headroom.auth'));sessionStorage.removeItem('headroom.auth')}catch{}
+ $('pl').showModal();if(!a||a.state!==state||!services[a.k]){say2('That sign-in could not be confirmed. Please connect again.');return}const v=services[a.k];for(const b of $('svc').children)b.setAttribute('aria-pressed',b.dataset.s===a.k);if(q.get('error')||h.get('error')){say2(names[a.k]+' was not connected.');return}
+ say2('Getting your '+names[a.k]+' playlists');try{const tok=v.implicit?h.get('access_token'):await v.token(q.get('code'),a.ver,a.id),ls=await v.lists(tok);say2(ls.length?'Choose a playlist to add.':'No playlists found on that account.');
+  $('pick').replaceChildren(...ls.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('small');s.textContent=p.name;n.textContent=p.n??'';b.append(s,n);b.onclick=async()=>{b.disabled=true;say2('Adding '+p.name);try{done(wish(await v.songs(tok,p),a.k))}catch(e){say2('Could not read '+p.name+(e.message==='403'?'. '+names[a.k]+' did not allow it.':'. Try again.'))}b.disabled=false};li.append(b);return li}))}
+ catch(e){say2(names[a.k]+(e.message==='403'?' has not allowed this account to use Headroom yet.':' did not answer. Please connect again.'))}}
+const done=n=>say2(n?n+(n===1?' song':' songs')+' added to the queue. Use Add files to pick the audio. Files are matched by name.':'Nothing new to add.');
+function parse(v){const L=v.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!L.length)return[];
+ if(/^#EXTM3U/.test(L[0])||L.some(x=>/^#EXTINF/.test(x)))return L.filter(x=>/^#EXTINF/.test(x)).map(x=>line(x.replace(/^#EXTINF:[^,]*,/,'')));
+ const cells=x=>{const o=[];let c='',q=false;for(let i=0;i<x.length;i++){const h=x[i];if(q){if(h==='"'){if(x[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){o.push(c);c=''}else c+=h}o.push(c);return o},hd=cells(L[0]).map(x=>x.trim().toLowerCase()),ni=hd.findIndex(x=>/^(track name|track|title|name|song)$/.test(x)),ai=hd.findIndex(x=>/^artist/.test(x));
+ if(hd.length>1&&ni>=0)return L.slice(1).map(cells).map(c=>({name:c[ni],artist:ai>=0?c[ai]:''}));return L.map(line)}
+const line=x=>{const m=x.replace(/^\s*\d+[.)]\s+/,'').match(/^(.+?)\s+[-–—]\s+(.+)$/);return m?{artist:m[1],name:m[2]}:{name:x.replace(/^\s*\d+[.)]\s+/,'')}};
+$('open').onclick=()=>$('pl').showModal();$('shut').onclick=()=>$('pl').close();$('pl').onclick=e=>{if(e.target===$('pl'))$('pl').close()};for(const b of $('svc').children)b.onclick=()=>connect(b.dataset.s);
+$('go').onclick=()=>{const n=wish(parse($('txt').value).slice(0,500));done(n);if(n)$('txt').value=''};$('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)done(wish(parse(await f.text()).slice(0,500)))};
+$('file').addEventListener('cancel',()=>target=null);
 
 const demos=[{name:'Demo one, warm house',bpm:122,root:57,seed:3,chords:[[0,3,7,10],[-4,0,3,7],[-2,2,5,9],[-5,-2,2,5]],bass:[[2,0,2],[6,0,2],[10,0,2],[13,12,1],[14,0,2]],riff:[[0,7],[3,10],[6,12],[11,7]]},
 {name:'Demo two, rolling',bpm:127,root:55,seed:5,chords:[[0,3,7,14],[0,3,8,12]],bass:[[1,0,1],[2,0,1],[3,0,1],[5,0,1],[6,0,1],[7,0,1],[9,0,1],[10,0,1],[11,0,1],[13,0,1],[14,3,1],[15,0,1]],riff:[[2,0],[5,3],[8,7],[10,3],[14,10]]},
@@ -423,8 +481,11 @@ const demos=[{name:'Demo one, warm house',bpm:122,root:57,seed:3,chords:[[0,3,7,
 new ResizeObserver(size).observe($('room'));{const n=document.createElement('canvas');n.width=n.height=128;const q=n.getContext('2d'),d=q.createImageData(128,128),r=rng(1);for(let i=0;i<d.data.length;i+=4){const v=r()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}q.putImageData(d,0,0);grain=g.createPattern(n,'repeat')}
 setMood(mood);size();frame();
 (async()=>{const saved=await store('readonly',q=>q.getAll())||[],site=await siteSongs();
- saved.forEach(v=>tracks.push({id:uid++,key:v.key,name:v.name,an:v.an,src:()=>v.blob.arrayBuffer()}));
+ let order=[];try{order=JSON.parse(localStorage.getItem('headroom.queue'))||[]}catch{}
+ const put=(v,a)=>tracks.push({id:uid++,key:v.key,name:v.name,artist:a,an:v.an,src:()=>v.blob.arrayBuffer()});
+ for(const o of order){if(o.key){const v=saved.find(x=>x.key===o.key);if(v){put(v,o.artist);v.used=1}}else if(o.name)wish([o],o.from)}
+ saved.forEach(v=>v.used||put(v));cur=Math.max(0,tracks.findIndex(t=>t.an));
  const mine=site.map(v=>({id:uid++,site:1,name:v.title?(v.artist?v.title+', '+v.artist:v.title):v.file,src:async()=>{const q=await fetch('tracks/'+encodeURIComponent(v.file));if(!q.ok)throw 0;return q.arrayBuffer()}}));
- tracks.unshift(...mine);list();for(let k=0;k<mine.length;k++)await read(mine[k],site[k]);if(!tracks.length)await demo()})();
+ tracks.unshift(...mine);if(mine.length)cur=0;list();for(let k=0;k<mine.length;k++)await read(mine[k],site[k]);booted=true;keep();returned();if(!tracks.some(t=>t.src))await demo()})();
 }
 </script></body></html>

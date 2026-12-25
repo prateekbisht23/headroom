@@ -4,7 +4,7 @@ A room of 150 illustrated people who move to your music. Play a track, and the c
 
 **Live at [headroom.bishh.dev](https://headroom.bishh.dev)**
 
-It is one HTML file using Canvas and Web Audio. There is no build step and no server code.
+It is one HTML file using Canvas and Web Audio. There is no build step. One small server function handles SoundCloud sign-in, and everything else runs without it.
 
 ## Run it
 
@@ -45,6 +45,20 @@ Click someone in the crowd and they turn round.
 Only commit music you made, have permission to share, or that is licensed for redistribution. Credit the artist where the licence asks for it.
 
 With no songs, the page plays three short demo tracks generated in code.
+
+## Connecting playlist services
+
+Connecting copies song names and order into the queue. It does not bring in audio: Spotify and SoundCloud don't allow their music to be mixed by other sites, so each song needs your own file. Files are matched to songs by name.
+
+| Service | What to set up | Where the key goes |
+|---|---|---|
+| Spotify | An app in the Spotify developer dashboard with your site's address as the redirect URI, ending in `/` | `spotifyClientId` in `services.json` |
+| YouTube Music | A Google Cloud project with the YouTube Data API on, and a web OAuth client using the same redirect URI | `googleClientId` in `services.json` |
+| SoundCloud | An app registered with a SoundCloud Artist Pro account | `SOUNDCLOUD_CLIENT_ID` and `SOUNDCLOUD_CLIENT_SECRET` as Vercel environment variables |
+
+The two IDs in `services.json` are public by design. Never commit the SoundCloud secret.
+
+Without any keys you can still paste a tracklist or open a CSV or M3U file.
 
 ## How it works
 
