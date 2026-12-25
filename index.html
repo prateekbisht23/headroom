@@ -66,7 +66,7 @@ kbd{font:600 13px/1 "Instrument Sans",sans-serif;opacity:.75}
 #q .x{width:36px;font-size:19px;color:var(--soft)}#q a{color:var(--soft);font-size:13px;padding:10px 6px}
 dialog{background:var(--deck);color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:22px;width:min(520px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 32px));overflow-y:auto}dialog::backdrop{background:rgba(0,0,0,.6)}
 dialog h2{font:700 22px/1.1 Unbounded,sans-serif;margin:0}dialog p{margin:10px 0;color:var(--soft);font-size:15px}dialog .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
-#svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}#svc button{min-height:56px;white-space:normal;line-height:1.2;padding:6px}#svc [aria-pressed=true]{background:var(--ink);color:var(--on)}
+#svc{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin:14px 0 4px}#svc button[hidden]{display:none}#svc button{min-height:56px;white-space:normal;line-height:1.2;padding:6px}#svc [aria-pressed=true]{background:var(--ink);color:var(--on)}
 #pick{list-style:none;margin:0;padding:0;max-height:220px;overflow-y:auto}#pick button{width:100%;justify-content:space-between;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0 8px;gap:12px}#pick span{overflow:hidden;text-overflow:ellipsis}#pick small{color:var(--soft);font-weight:500}
 #txt{width:100%;height:104px;background:color-mix(in srgb,var(--line) 40%,var(--deck));color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:16px/1.4 "Instrument Sans",sans-serif;resize:vertical}#txt::placeholder{color:var(--soft)}
 #go{background:var(--hot);color:var(--on);border:0}.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -86,10 +86,10 @@ label.b input{position:absolute;opacity:0;width:1px;height:1px}
 <div id="pads" role="group" aria-label="Pads"></div>
 </section>
 <dialog id="pl" aria-labelledby="plh"><div class="top"><h2 id="plh">Bring in a playlist</h2><button id="shut">Close</button></div>
-<div id="svc"><button data-s="spotify">Spotify</button><button data-s="youtube">YouTube Music</button><button data-s="soundcloud">SoundCloud</button></div>
-<p id="msg" role="status">Connect to copy a playlist's track names and order. These services don't let other sites mix their audio, so you add your own file for each song.</p><ol id="pick"></ol>
-<p><label for="txt">Or paste a tracklist, one song per line</label></p><textarea id="txt" placeholder="Artist - Title"></textarea>
-<div class="acts"><button id="go">Add to queue</button><label class="b">Open CSV or M3U<input id="pf" type="file" accept=".csv,.m3u,.m3u8,.txt"></label></div></dialog>
+<div id="svc"><button hidden data-s="spotify">Spotify</button><button hidden data-s="youtube">YouTube Music</button><button hidden data-s="soundcloud">SoundCloud</button></div>
+<p id="msg" role="status">Paste a tracklist to fill the queue, then add your own audio file for each song.</p><ol id="pick"></ol>
+<p><label for="txt">Paste a tracklist, one song per line</label></p><textarea id="txt" placeholder="Artist - Title"></textarea>
+<div class="acts"><button id="go">Add pasted songs</button><label class="b">Open CSV or M3U<input id="pf" type="file" accept=".csv,.m3u,.m3u8,.txt"></label></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -461,18 +461,20 @@ async function connect(k){for(const b of $('svc').children)b.setAttribute('aria-
  try{sessionStorage.setItem('headroom.auth',JSON.stringify({k,state,ver,id}))}catch{say2('Allow site storage in this browser to connect.');return}location.assign(v.url+'?'+q)}
 /* coming back from a sign-in: check it is ours, then list the playlists. The token is never stored */
 async function returned(){const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1)),state=q.get('state')||h.get('state');if(!state)return;history.replaceState(null,'',location.pathname);let a=null;try{a=JSON.parse(sessionStorage.getItem('headroom.auth'));sessionStorage.removeItem('headroom.auth')}catch{}
- $('pl').showModal();if(!a||a.state!==state||!services[a.k]){say2('That sign-in could not be confirmed. Please connect again.');return}const v=services[a.k];for(const b of $('svc').children)b.setAttribute('aria-pressed',b.dataset.s===a.k);if(q.get('error')||h.get('error')){say2(names[a.k]+' was not connected.');return}
- say2('Getting your '+names[a.k]+' playlists');try{const tok=v.implicit?h.get('access_token'):await v.token(q.get('code'),a.ver,a.id),ls=await v.lists(tok);say2(ls.length?'Choose a playlist to add.':'No playlists found on that account.');
+ $('pl').showModal();offer();if(!a||a.state!==state||!services[a.k]){say2('That sign-in could not be confirmed. Please connect again.');return}const v=services[a.k];for(const b of $('svc').children)b.setAttribute('aria-pressed',b.dataset.s===a.k);if(q.get('error')||h.get('error')){say2(names[a.k]+' was not connected.');return}
+ say2('Getting your '+names[a.k]+' playlists');try{const tok=v.implicit?h.get('access_token'):await v.token(q.get('code'),a.ver,a.id),ls=await v.lists(tok);say2(ls.length?'Choose a playlist. Its songs go straight into the queue.':'No playlists found on that account.');
   $('pick').replaceChildren(...ls.map(p=>{const li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),n=document.createElement('small');s.textContent=p.name;n.textContent=p.n??'';b.append(s,n);b.onclick=async()=>{b.disabled=true;say2('Adding '+p.name);try{done(wish(await v.songs(tok,p),a.k))}catch(e){say2('Could not read '+p.name+(e.message==='403'?'. '+names[a.k]+' did not allow it.':'. Try again.'))}b.disabled=false};li.append(b);return li}))}
  catch(e){say2(names[a.k]+(e.message==='403'?' has not allowed this account to use Headroom yet.':' did not answer. Please connect again.'))}}
-const done=n=>say2(n?n+(n===1?' song':' songs')+' added to the queue. Use Add files to pick the audio. Files are matched by name.':'Nothing new to add.');
+const done=n=>say2(n?n+(n===1?' song':' songs')+' added to the queue. Close this and use Add files to pick the audio. Files are matched by name.':'Those songs are already in the queue.');
 function parse(v){const L=v.replace(/^\uFEFF/,'').split(/\r?\n/).filter(x=>x.trim());if(!L.length)return[];
  if(/^#EXTM3U/.test(L[0])||L.some(x=>/^#EXTINF/.test(x)))return L.filter(x=>/^#EXTINF/.test(x)).map(x=>line(x.replace(/^#EXTINF:[^,]*,/,'')));
  const cells=x=>{const o=[];let c='',q=false;for(let i=0;i<x.length;i++){const h=x[i];if(q){if(h==='"'){if(x[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"')q=true;else if(h===','){o.push(c);c=''}else c+=h}o.push(c);return o},hd=cells(L[0]).map(x=>x.trim().toLowerCase()),ni=hd.findIndex(x=>/^(track name|track|title|name|song)$/.test(x)),ai=hd.findIndex(x=>/^artist/.test(x));
  if(hd.length>1&&ni>=0)return L.slice(1).map(cells).map(c=>({name:c[ni],artist:ai>=0?c[ai]:''}));return L.map(line)}
 const line=x=>{const m=x.replace(/^\s*\d+[.)]\s+/,'').match(/^(.+?)\s+[-–—]\s+(.+)$/);return m?{artist:m[1],name:m[2]}:{name:x.replace(/^\s*\d+[.)]\s+/,'')}};
-$('open').onclick=()=>$('pl').showModal();$('shut').onclick=()=>$('pl').close();$('pl').onclick=e=>{if(e.target===$('pl'))$('pl').close()};for(const b of $('svc').children)b.onclick=()=>connect(b.dataset.s);
-$('go').onclick=()=>{const n=wish(parse($('txt').value).slice(0,500));done(n);if(n)$('txt').value=''};$('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)done(wish(parse(await f.text()).slice(0,500)))};
+/* only offer services that are set up */
+let shown;const offer=()=>shown??=Promise.all([...$('svc').children].map(async b=>{let id='';try{id=await services[b.dataset.s].id()}catch{}b.hidden=!id;return!!id}));
+$('open').onclick=async()=>{$('pl').showModal();const first=!shown;if((await offer()).some(Boolean)&&first&&!$('pick').children.length)say2("Connect to copy a playlist's track names and order. These services don't let other sites mix their audio, so you add your own file for each song.")};$('shut').onclick=()=>$('pl').close();$('pl').onclick=e=>{if(e.target===$('pl'))$('pl').close()};for(const b of $('svc').children)b.onclick=()=>connect(b.dataset.s);
+$('go').onclick=()=>{if(!$('txt').value.trim()){say2('Paste some songs in the box first.');$('txt').focus();return}const n=wish(parse($('txt').value).slice(0,500));done(n);if(n)$('txt').value=''};$('pf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)done(wish(parse(await f.text()).slice(0,500)))};
 $('file').addEventListener('cancel',()=>target=null);
 
 const demos=[{name:'Demo one, warm house',bpm:122,root:57,seed:3,chords:[[0,3,7,10],[-4,0,3,7],[-2,2,5,9],[-5,-2,2,5]],bass:[[2,0,2],[6,0,2],[10,0,2],[13,12,1],[14,0,2]],riff:[[0,7],[3,10],[6,12],[11,7]]},

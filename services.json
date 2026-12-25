@@ -1,1 +1,4 @@
-{ "spotifyClientId": "4b9d17620cea4d27ba9718b51894b1b1", "googleClientId": "" }
+{
+  "spotifyClientId": "4b9d17620cea4d27ba9718b51894b1b1",
+  "googleClientId": "182943280514-m4lrjass1jsve1bdjorq6b85uv16k0m1.apps.googleusercontent.com"
+}
