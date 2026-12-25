@@ -1,6 +1,6 @@
 # Headroom
 
-An illustrated crowd that moves to your music, in five venues. Play a track, and the crowd nods on the kick, lifts on the hi-hat, braces for the drop and goes off when it lands. Mix, loop and hold the drop live from your keyboard.
+An illustrated crowd that moves to your music, in five venues. Play a track, and the crowd nods on the kick, lifts on the hi-hat, braces for the drop and goes off when it lands. Add filters, effects and an air horn from your keyboard while it mixes itself.
 
 **Live at [headroom.bishh.dev](https://headroom.bishh.dev)**
 
@@ -21,23 +21,17 @@ Open http://localhost:8000.
 | `Space` | Play or stop |
 | `1` `2` `3` `4` | Crowd: jump, get low, open up, phones |
 | `Q` | Chop: a gate opening and closing in time |
-| `W` | Loop. Tap for 4 bars, tap again to halve it. Hold to repeat the current beat |
+| `W` | Smart loop. Tap to loop the best 1, 2, 4 or 8 bars around where you are, tap again to leave. Hold to repeat the current beat |
 | `R` | Riser |
 | `A` `S` `D` | Cut lows, mids, highs. Tap for a full cut, hold to cut gradually and leave it there, tap to undo |
-| `F` `E` | Muffle and space. They work the same way as the cuts |
-| `Z` `X` `C` `V` | Scratch, echo, rewind, boom |
-| `5` `6` `7` `8` | Cue points A to D. Empty sets one on the beat, set jumps to it. `Shift` clears |
-| `I` `O` `P` | Loop in, loop out, exit or go back into the loop |
-| `[` `]` | Halve or double the loop |
+| `F` `E` | Muffle and reverb. They work the same way as the cuts |
+| `Z` `X` `B` | Scratch the song that's playing, echo, rewind |
+| `C` `V` | Air horn, wow |
 | `←` `→` | Filter sweep. `↑` or `↓` resets it |
 
-### The close-up waveform
+The waveform shows the whole song. Choruses are lit and a pin marks where the next mix starts. Click to jump.
 
-A few bars at a time, for exact work. Drag the **In** and **Out** edges or a cue's flag to move them, drag the bar number strip inside a loop to move all of it, click to jump, and drag anywhere else to look around. Scroll or press `-` and `=` to zoom, from 1 beat to 32 bars.
-
-`,` and `.` nudge whatever is selected by 5 ms, and `Shift` with them moves it a step. The step, and what edges snap to, is set by **Snap**: beat, ¼ beat or off. While stopped, clicking moves the needle without starting the song.
-
-In the small overview, click to jump to a bar or drag across it to loop a section. Click a song in the queue to line it up, or click it twice to mix into it now.
+Click a song in the queue to line it up next, or click it twice to mix into it now. **Cancel** takes it back.
 
 Click someone in the crowd and they turn round.
 
@@ -93,17 +87,18 @@ Spotify, YouTube Music and SoundCloud aren't included because their rules don't 
 
 ## How the mixing works
 
-No server, and no AI unless you switch it on. Each song is analysed once in the browser: tempo, beat grid, musical key, loudness, energy per bar, phrases and drops. Then, while a song plays, the next mix is planned in the background.
+No server, and no AI unless you switch it on. Each song is analysed once in the browser: tempo, beat grid, musical key, loudness, energy, phrases, singing and choruses. Then, while a song plays, the next mix is planned in the background.
 
-- **Where to leave:** a phrase boundary just before the energy falls, after the song has had its time. Set this with Short, Normal or Full.
-- **Where to enter:** lined up so the next song's strongest part arrives as the bass changes hands, skipping long intros.
-- **When you pick a song:** it lines up as next and waits for a good exit, usually within 16 bars. If the current song is about to drop, thin out or end, its last few bars loop under the mix. Click the song again to mix straight away.
+- **Finding the chorus:** the backing that repeats every few bars is averaged away, which leaves the vocal. The stretches of vocal that come back later in the song are its choruses.
+- **Where to leave:** after a chorus. Leaving inside one, or a few bars before one, costs so much that it only happens when nothing else is possible. **Settings → Song length** sets how many choruses play first.
+- **On a loop:** when it helps, the last catchy bars loop while the next song comes in underneath.
+- **Where to enter:** at a verse, a chorus or the run-up to one, so the new song's voice doesn't fight the old one.
+- **When you pick a song:** it lines up as next and waits for a good exit. Click it again to mix straight away.
 - **Tempo and key:** the next song is stretched to match without changing its pitch, then shifted by up to a semitone if that makes the keys agree. The tempo eases back afterwards.
 - **Blend:** lows, mids and highs are handed over separately. Only one bassline plays at a time.
-- **Drop swap:** builds up in one song and lands on the drop of the next.
+- **Drop swap:** as a chorus ends, builds up and lands on the big moment of the next song.
 - **Quick swap:** a short bass swap when the keys clash.
 - **Bridge:** drums that move from one tempo to the other when songs are more than 8% apart.
-- **Double drop:** both songs drop together, with the new one's bass and the old one's hook.
 
 ### Showpieces
 
@@ -122,7 +117,7 @@ Every move that could work gets a score for tempo, key, energy, how recently it 
 
 **DJ picks** chooses the next song by where the set is (warming up, climbing, peaking or resting) and how well it mixes. Turn it off to play in your order.
 
-Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
+Chorus detection is a good guess, not a lyric sheet, and can miss one. Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
 
 ## AI mix (optional)
 
