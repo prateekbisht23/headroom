@@ -60,7 +60,7 @@ Spotify, YouTube Music and SoundCloud aren't included because their rules don't 
 
 ## How the mixing works
 
-No AI and no server. Each song is analysed once in the browser: tempo, beat grid, musical key, loudness, energy per bar, phrases and drops. Then, while a song plays, the next mix is planned in the background.
+No server, and no AI unless you switch it on. Each song is analysed once in the browser: tempo, beat grid, musical key, loudness, energy per bar, phrases and drops. Then, while a song plays, the next mix is planned in the background.
 
 - **Where to leave:** a phrase boundary just before the energy falls, after the song has had its time. Set this with Short, Normal or Full.
 - **Where to enter:** lined up so the next song's strongest part arrives as the bass changes hands, skipping long intros.
@@ -73,3 +73,14 @@ No AI and no server. Each song is analysed once in the browser: tempo, beat grid
 - **Cut:** a filtered, reverberating cut when you ask for a far-off song by hand.
 
 Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
+
+## AI mix (optional)
+
+Off by default. The **AI mix** button downloads models once, keeps them in the browser, and runs them on the visitor's own device. Songs are never uploaded.
+
+| Setting | What it adds | Download |
+|---|---|---|
+| Smart timing | [Beat This!](https://github.com/CPJKU/beat_this) finds beats and the first beat of each bar. Songs without a steady beat are cut in rather than blended | About 25 MB |
+| Full AI mix | [HTDemucs](https://github.com/facebookresearch/demucs) splits the bars that overlap, so drums, bass, melody and vocals change over separately. Needs WebGPU on a computer | About 200 MB more |
+
+If a model can't load or a split isn't ready in time, the normal mixer carries on. Models come from Hugging Face ([beats](https://huggingface.co/ashudesai/songbird-models), [splitter](https://huggingface.co/timcsy/demucs-web-onnx)) and run with [ONNX Runtime Web](https://onnxruntime.ai) and [demucs-web](https://github.com/timcsy/demucs-web).
