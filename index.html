@@ -962,7 +962,7 @@ function decide(A,b,now,mode,late){const a=A.t.an,z=b.an,f=formGuess(a),g=formGu
   if(near&&y>=4&&(e.why==='chorus'||e.why==='drop')&&mean(g.voice,y-4,y)<.75)add('drop',.95+.35*punch+due*.6,{len:4,out:x-4,in:y-4,r,k:0});
   if(!near&&!a.loose&&!z.loose)add('bridge',.3,{len:8,out:x-2,in:y,r:1,k:0,ratio:r});add('cut',.02,{len:1,out:x-1,in:y,r:1,k:0});
   const far=near?0:.55,odd=k===null&&near?.25:0,s=.5+due+far+odd+.3*punch,show=(kind,v)=>add(kind,v,{len:moveLen[kind],out:x-moveLen[kind],in:y,r:1,k:0,show:1});
-  show('echo',.62+far+odd+.35*(1-hot)+.1*(1-punch)+(a.loose||z.loose?.3:0)+(taste?0:.2));show('spin',s+.2*hot);show('brake',s+(z.bpm<a.bpm*.94?.3:0));show('scratch',s-.05+(z.bpm<106?.2:0)-(taste<1?.4:0));
+  show('echo',.46+far+odd+.35*(1-hot)+.1*(1-punch)+(a.loose||z.loose?.3:0)+(taste?0:.2));show('spin',s+.2*hot);show('brake',s+(z.bpm<a.bpm*.94?.3:0));show('scratch',s-.05+(z.bpm<106?.2:0)-(taste<1?.4:0));
   if(!a.loose){show('roll',s+.1*hot+(q>1.02?.12:0));if(!z.loose)show('tease',s+(e.why==='chorus'?.12:-.1));
    if(!z.loose&&mode!=='now'&&!near&&q>.8&&q<1.25&&y>=5)show('ride',1.1+(clash(a.key&&{...a.key,r:((a.key.r+A.spec.semis+Math.round(12*Math.log2(q)))%12+12)%12},z.key)<2?.3:-.15)-.5*both(4,0))}}
  opts.sort((p,q)=>q.v-p.v);return opts[0]||{kind:'cut',len:1,out:Math.min(a.bars-1,Math.ceil(soonest)),in:strong(z),r:1,k:0,x:0,y:0}}
