@@ -447,7 +447,7 @@ function hands(p,t,ga,gb){/* gains of the six bands for each song at beat t */
 const needle=(p,t)=>p.loop&&t>=0?((t%(4*p.loop))-4*p.loop):p.end===3&&t<0&&t>=-4?(t<-2?-4+(t+4)%1:t<-1?-4+(t+2)%.5:-4+(t+1)%.25):t;
 /* ---------- What the ears listen for. Everything is a number where 0 is fine; pay and glue are good things ---------- */
 const NAMES=['clash','glue','bass','voices','dip','jump','pay','cutoff','loop','crowd','slow','stop','bend','trick'];
-const W0={clash:-6,glue:5,bass:-1.6,voices:-2.6,dip:-1.3,jump:-1.1,pay:.8,cutoff:-1.1,loop:-1.5,crowd:-.7,slow:-.4,stop:-.75,bend:-1.2,trick:-1,place:1};
+const W0={clash:-6,glue:4.5,bass:-1.6,voices:-4.6,dip:-1.3,jump:-1.1,pay:.8,cutoff:-1.1,loop:-1.5,crowd:-.7,slow:-.4,stop:-.75,bend:-1.2,trick:-1,place:1};
 const ga=new Float32Array(NB),gb=new Float32Array(NB);
 function imagine(A,B,x,y,p,near0=true,mb=1){const s0=START(p)*2,s1=Math.ceil(Math.max(END(p),8)*2),Ta=A.T,Tb=B.T,ka=1/A.tn,kb=1/B.tn,o={clash:0,glue:0,bass:0,voices:0,dip:0,jump:0,pay:0,cutoff:0,loop:0,crowd:0,slow:0,stop:0,bend:0,trick:0};let over=0,pre=0,pn=0,aft=0,an=0,prev=-1,db0=0,lv=[],was=0,sung=0;
  const lev=(S,b,g)=>{let v=0;const m=Math.floor(b*4);if(m<0||m+2>S.bars*16)return 0;for(let j=0;j<NB;j++)v+=(S.E[m*NB+j]+S.E[(m+1)*NB+j])/2*EAR[j]*(g?g[j]*g[j]:1);return v};
@@ -462,9 +462,9 @@ function imagine(A,B,x,y,p,near0=true,mb=1){const s0=START(p)*2,s1=Math.ceil(Mat
  let la0=0,n0=0,lb0=0,n1=0;for(let t=-24;t<-8;t+=.5){la0+=lev(A,x*4+t);n0++}for(let t=0;t<16;t+=.5){lb0+=lev(B,y*4+t*mb);n1++}la0=la0/n0+1e-6;lb0=lb0/n1+1e-6;const dB=v=>10*Math.log10(v+1e-6);let run=0;
  for(let i=1;i<lv.length-1;i++){const[t,v]=lv[i],w=(lv[i-1][1]+v+lv[i+1][1])/3,k=clamp((t+4)/8),want=lerp(dB(la0),dB(lb0),k),d=dB(w)-want;if(t>=-1.5&&t<0)o.dip+=Math.max(0,-d-14)*.004;else o.dip+=Math.max(0,-d-4)*.022;o.jump+=Math.max(0,d-2.5)*.02}
  const lift=dB(aft/an)-dB(pre/pn);o.pay=clamp((lift+1)/8)*clamp((dB(lb0)-dB(Math.max(A.ld,B.ld))+9)/9);
- over=Math.max(over,1);const long=Math.min(1,over/32);o.clash=o.clash/over*(.5+long);o.glue=o.glue/over*long;o.bass/=over/Math.min(over,16)*8;o.voices=o.voices/over*(.5+1.5*long);o.crowd=o.crowd/over*long;
+ over=Math.max(over,1);const long=Math.min(1,over/32);o.clash=o.clash/over*(.5+long);o.glue=.16*Math.tanh(o.glue/over*long/.16);o.bass/=over/Math.min(over,16)*8;o.voices=o.voices/over*(.5+1.5*long);o.crowd=o.crowd/over*long;
  if(p.loop){/* does the end of the loop run back into its start, and is it the same words over and over? */const L=p.loop*8,e=x*8;let u=0,v=0,w=0;for(let i=0;i<3;i++)for(let k=0;k<K;k++){const a=Ta[(e-L+i)*K+k]||0,b=Ta[(Math.min(e,A.bars*8-4)+i)*K+k]||0;u+=a*b;v+=a*a;w+=b*b}const same=u/Math.sqrt(v*w+1e-12);let vx=0;for(let i=e-L;i<e;i++)vx+=A.vox[i]||0;const times=p.post/(p.loop*4);o.loop=.5*Math.max(0,.8-same)+.5*Math.max(0,vx/L-.35)*Math.min(2,times)+.06*Math.max(0,times-2)}
- o.slow=Math.max(0,(p.pre+p.post-40)/32);/* the groove should only stop for a reason */o.stop=(near0?1:.35)*(1-Math.min(1,(p.pre*Math.min(1,p.low+.35)+p.post)/12))*(p.echo?.75:1);o.trick=(p.end===1?.3:p.end===2?.34:p.end===3?.34+Math.max(0,(A.vox[Math.max(0,x*8-8)]||0)-.3)*.5:0)+(p.hush>=2?.12:0)+.035*p.gap*(p.pre+p.post>0||p.hush?1:.5)+.09*(p.echo?1:0)+.05*p.hp;return o}
+ o.slow=Math.max(0,(p.pre+p.post-40)/32);/* the groove should only stop for a reason */o.stop=(near0?1:.35)*(1-Math.min(1,(p.pre*Math.min(1,p.low+.35)+p.post)/12))*(p.echo?.75:1);o.trick=(p.end===1?.3:p.end===2?.34:p.end===3?.34+Math.max(0,(A.vox[Math.max(0,x*8-8)]||0)-.3)*.5:0)+(p.hush>=2?.12:0)+.035*p.gap*(p.pre+p.post>0||p.hush?1:.5)+.15*(p.echo?1:0)+.05*p.hp;return o}
 const rate=(o,w)=>{let s=0;for(const k in o)s+=(w[k]||0)*o[k];return s};
 /* ---------- Trying things out ---------- */
 function rnd(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -510,7 +510,7 @@ function listen(r,p,A,B,x,y,ba,bb,sr,w,base){const S=(ch,ld,tn)=>{const bars=Mat
  const a=S(r.a,A.ld,A.tn),b=S(r.b,B.ld,B.tn),sum=[new Float32Array(r.n),new Float32Array(r.n)];for(let c=0;c<2;c++)for(let i=0;i<r.n;i++)sum[c][i]=r.a[c][i]+r.b[c][i];const m=S(sum,1,1),o={...base};let cl=0,gl=0,ov=0,ph=0,pc=0;const st=Math.round((r.t1-r.t0)*2);
  for(let s=0;s<st;s++){let a2=0,b2=0,near=0,p0=0,q0=0;ca.fill(0);cb.fill(0);for(let k=0;k<K;k++){const u=Math.sqrt(a.T[s*K+k])/A.tn,v=Math.sqrt(b.T[s*K+k])/B.tn;a2+=u*u;b2+=v*v;ca[CH[k]]+=u;cb[CH[k]]+=v;near+=u*q0+v*p0;p0=u;q0=v}if(a2<1e-2||b2<1e-2)continue;ov++;const h=agree()-.35*near/(Math.sqrt(a2*b2)+.05),both=Math.min(1,2*Math.min(a2,b2)/(Math.max(a2,b2)+1e-6))*Math.min(1,a2+b2);cl+=Math.max(0,.12-h)*both;gl+=Math.max(0,h-.12)*both}
  /* do the two songs cancel each other out anywhere? */for(let s=0;s<st*2;s++)for(let j=0;j<3;j++){const e=(a.E[s*NB+j]||0)+(b.E[s*NB+j]||0),f=m.E[s*NB+j]||0;if(e>1e-5){ph+=Math.max(0,1-f/e-.25);pc++}}
- if(ov){const long=Math.min(1,ov/32);o.clash=.5*o.clash+.5*cl/ov*(.5+long);o.glue=.5*o.glue+.5*gl/ov*long}o.dip+=pc?ph/pc:0;let pk=0;for(const c of sum)for(const v of c)pk=Math.max(pk,Math.abs(v));return{f:o,v:rate(o,w),peak:pk}}
+ if(ov){const long=Math.min(1,ov/32);o.clash=.5*o.clash+.5*cl/ov*(.5+long);o.glue=.5*o.glue+.08*Math.tanh(gl/ov*long/.16)}o.dip+=pc?ph/pc:0;let pk=0;for(const c of sum)for(const v of c)pk=Math.max(pk,Math.abs(v));return{f:o,v:rate(o,w),peak:pk}}
 return{study,search,play,listen,kick,follow,imagine,rate,W0,NAMES,START,END,split}}
 
 /* ---------- Trying mixes out before anyone hears them ----------
@@ -523,7 +523,7 @@ const flat=(W,k,sec)=>{/* the next song at this song's speed */const n=Math.roun
 const ops={study:d=>{if(!known.has(d.id)){known.set(d.id,S.study(d.ch[0],d.ch[1],d.sr,d.an));if(known.size>12)known.delete(known.keys().next().value)}return 1},has:d=>known.has(d.id),
  search:d=>S.search(known.get(d.a),known.get(d.b),d.spots,d.o),
  /* play each idea in full, and listen */
- audition:d=>{const a=known.get(d.a),b=known.get(d.b),w={...S.W0,...d.w},cA={},cB={},out=[];for(const c of d.list){const A=cA[c.s.x]??=small(d.A[c.s.x]),raw=cB[c.s.y]??=small(d.B[c.s.y]);let B=raw,sh=0;if(d.near){B=raw.flat??=Math.abs(d.r-1)>.0015?flat(raw,d.r):raw;const k1=S.kick(A,d.ba,-16,0),k2=S.kick(B,d.ba,0,16),x=k2.t-k1.t;if(k1.sure>2.2&&k2.sure>2.2&&Math.abs(x)<.04)sh=x}
+ audition:d=>{const a=known.get(d.a),b=known.get(d.b),w={...S.W0,...d.w},cA={},cB={},out=[];for(const c of d.list){const A=cA[c.s.x]??=small(d.A[c.s.x]),raw=cB[c.s.y]??=small(d.B[c.s.y]);let B=raw,sh=0;if(d.near){B=raw.flat??=Math.abs(d.r-1)>.0015?flat(raw,d.r):raw;const k1=S.kick(A,d.ba,-16,0),k2=S.kick(B,d.ba,0,16),x=k2.t-k1.t;if(k1.sure>2.2&&k2.sure>2.2&&Math.abs(x)<.04)sh=x;c.kick=[k1.t,k1.sure,k2.t,k2.sure]}
    const bb=d.near?d.ba:d.bb,t=S.play(A,{...B,at:B.at+sh},c.p,d.ba,bb,A.sr),q=S.listen(t,c.p,a,b,c.s.x,c.s.y,d.ba,bb,A.sr,w,c.f);out.push({...c,sh,v:q.v,f:q.f,paper:c.v,peak:q.peak})}return out.sort((p,q)=>q.v-p.v)},
  final:d=>{const t=S.play(d.A,d.B,d.p,d.ba,d.bb,d.sr);return{a:t.a,b:t.b,dur:t.dur,lead:t.lead,t0:t.t0,t1:t.t1,slip:t.slip,beats:Array.from({length:Math.ceil(t.t1-t.t0)+1},(_,i)=>t.sec(t.t0+i)+t.lead)}}};
 onmessage=e=>{const{id,op,d}=e.data;let r=null,err=null;try{r=ops[op](d)}catch(x){err=String(x&&x.stack||x)}postMessage({id,r,err},op==='final'&&r?[...r.a,...r.b].map(x=>x.buffer):[])}`;
@@ -564,14 +564,14 @@ async function before(A,B){within(1);onDeck(A,A.an.off);let p=decide(lead,B,0,un
  const bar=240/A.an.bpm;within(LEAD+p.len*bar*1.6+TAIL+22);onDeck(A,A.an.off+p.out*bar-LEAD);commit(B,p,spec,null,perf);const m=mixing;return{...await capture(m.end,m.at),what:{kind:p.kind,len:p.len,out:p.out,in:p.in}}}
 /* the one that tries things out first */
 async function after(A,B,seed){within(1);onDeck(A,A.an.off);const soonest=1.1,lo=Math.max(2.1,secBars(A.an,85)),t=performance.now(),m=await cook(lead,B,{soonest,lo,hi:Math.max(lo+64,0),goal:2,seed});if(!m)throw new Error('No way through');const took=performance.now()-t,bar=240/A.an.bpm;
- within(LEAD+m.cut.dur+TAIL+1);onDeck(A,A.an.off+m.out*bar-LEAD);const s=stage(m);return{...await capture(s.end,s.at),what:{p:m.p,f:m.c.f,v:m.c.v,x:m.x,y:m.y,sh:m.c.sh,tried:m.tried,heard:m.takes.length,took:Math.round(took),near:m.near}}}
+ within(LEAD+m.cut.dur+TAIL+1);onDeck(A,A.an.off+m.out*bar-LEAD);const s=stage(m);return{...await capture(s.end,s.at),what:{p:m.p,f:m.c.f,v:m.c.v,x:m.x,y:m.y,sh:m.c.sh,kick:m.c.kick?.map(v=>+v.toFixed(3)),tried:m.tried,heard:m.takes.length,took:Math.round(took),near:m.near}}}
 function level(t){let s=0,k=0;const c=t.ch;for(let i=0;i<t.n;i+=7){s+=c[0][i]**2+c[1][i]**2;k+=2}const g=.13/Math.sqrt(s/k+1e-9);let pk=0;for(const x of c)for(let i=0;i<t.n;i+=3)pk=Math.max(pk,Math.abs(x[i]));return Math.min(g,.97/pk)}
 const fetch8=async t=>{if(!t.buf&&!t.pcm)t.buf=await live.decodeAudioData(await t.src());if(t.pcm&&!t.buf)t.buf=live.createBuffer(2,t.pcm[0].length,SR),t.pcm.forEach((d,i)=>t.buf.copyToChannel(d,i));await mapOut(t)};
 let test=null;const keepTest=()=>memo('headroom.blind',test);
 const flip=(a,b)=>{let h=2166136261;for(const c of String(a)+'|'+b){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>7)&1};
 /* one round, ready to be played */
 const rounds=new Map();let kitchen=Promise.resolve();
-function prepare(i){if(rounds.has(i)||i>=test.pairs.length)return rounds.get(i);const job=kitchen.then(async()=>{const[ka,kb]=test.pairs[i].k,A=byKey(ka),B=byKey(kb);await fetch8(A);await fetch8(B);const o=await before(A,B),n=await after(A,B,i);const near=new Set([...(test.pairs[i+1]?.k||[]),...(test.pairs[i+2]?.k||[])]);for(const t of songs8)if(!t.pcm&&!near.has(t.key))t.buf=null;
+function prepare(i){if(rounds.has(i)||i>=test.pairs.length)return rounds.get(i);const job=kitchen.then(async()=>{const[ka,kb]=test.pairs[i].k,A=byKey(ka),B=byKey(kb);const t0=performance.now();await fetch8(A);await fetch8(B);const t1=performance.now(),o=await before(A,B),t2=performance.now(),n=await after(A,B,i);n.what.steps=[t1-t0,t2-t1,performance.now()-t2].map(Math.round);const near=new Set([...(test.pairs[i+1]?.k||[]),...(test.pairs[i+2]?.k||[])]);for(const t of songs8)if(!t.pcm&&!near.has(t.key))t.buf=null;
   const mk=t=>{const b=live.createBuffer(2,t.n,sr8),g=level(t);t.ch.forEach((c,k)=>{for(let j=0;j<t.n;j++)c[j]*=g;b.copyToChannel(c,k)});return{b,at:t.at,what:t.what}};const O=mk(o),W=mk(n),swap=flip(test.seed,i);return{A,B,takes:swap?[W,O]:[O,W],isNew:swap?0:1}});kitchen=job.catch(()=>{});rounds.set(i,job);return job}
 let songs8=[];const byKey=k=>songs8.find(t=>t.key===k);
 function choose(){const l=songs8.filter(t=>t.an&&t.an.bars>=56&&!t.an.loose||t.pcm),r=rng(test.seed),used={},P=[];let c=l[r()*l.length|0];while(P.length<N&&l.length>1){used[c.key]=(used[c.key]||0)+1;const o=l.filter(t=>t!==c&&!P.some(p=>p.k[0]===c.key&&p.k[1]===t.key)).map(t=>[strange(c,t).sum+(used[t.key]||0)*.6+r()*.25,t]).sort((a,b)=>a[0]-b[0]);if(!o.length)break;const t=o[0][1];P.push({k:[c.key,t.key],n:[c.name,t.name]});c=t}return P}
