@@ -115,7 +115,9 @@ Some moves are performed: the audio is built beforehand from the two real songs 
 
 Every move that could work gets a score for tempo, key, energy, how recently it was used and how long since the last big moment. The best one wins. **Settings → DJ style** sets how often it shows off.
 
-**DJ picks** chooses the next song by where the set is (warming up, climbing, peaking or resting) and how well it mixes. Turn it off to play in your order.
+### Choosing the next song
+
+With **DJ picks** on, every song in the queue is listened to once in the background and compared on five things: tempo, the notes it uses, where the drums fall in a bar, how the sound is balanced, and energy. Then the best route through the whole queue is worked out, so an odd one out isn't left for a bad jump later. The song marked **AI pick** is next; hover over it to see why. Choosing a song yourself always wins, and turning DJ picks off plays in your order.
 
 Chorus detection is a good guess, not a lyric sheet, and can miss one. Tempo detection assumes a steady beat, so live drumming and tempo changes will drift.
 

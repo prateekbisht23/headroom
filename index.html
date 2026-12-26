@@ -116,7 +116,7 @@ label.b input{position:absolute;opacity:0;width:1px;height:1px}
 <input id="ttl" aria-label="Playlist name" maxlength="60" hidden>
 <div id="acts" class="acts"></div><p id="msg" role="status"></p><ol id="hits"></ol></section></div></dialog>
 <dialog id="aid" aria-labelledby="aih"><div class="top"><h2 id="aih">Settings</h2><button id="aishut">Close</button></div>
-<div class="row"><span><b>DJ picks</b><small>Chooses what plays next from your queue</small></span><button id="picks" aria-pressed="true">On</button></div>
+<div class="row"><span><b>DJ picks</b><small>Finds the next song in your queue that sounds right after this one</small></span><button id="picks" aria-pressed="true">On</button></div>
 <label class="row"><span><b>DJ style</b><small>How often the DJ shows off between songs</small></span><select id="style"><option value="smooth">Smooth</option><option value="mixed">Balanced</option><option value="show">Show-off</option></select></label>
 <label class="row"><span><b>Song length</b><small>The DJ always leaves after a chorus</small></span><select id="len"><option value="short">One chorus</option><option value="normal">Two choruses</option><option value="full">Whole song</option></select></label>
 <h3>AI mix</h3><p>Runs on your own device, so songs are never uploaded. It downloads once and is kept in this browser.</p><div id="aiset" role="group" aria-label="AI mix level"></div><div id="aib" hidden><i id="aibar"></i></div><p id="aimsg" role="status"></p><button id="aidel" hidden>Remove downloaded models</button></dialog>
@@ -269,7 +269,7 @@ const render=(b,p,A)=>{const barS=240/b.an.bpm/p.r;return matched(b,b.an.off+p.i
 let planNo=0;
 /* work out the next mix ahead of time, in the background */
 async function replan(late){const no=++planNo;next=null;setTimeout(retimeSoon);if(!lead||mixing||!on)return;if(!late)lineUp();if(want&&(!tracks.includes(want)||want===lead.t)){want=null;hurry=false}const t=want?.an?want:tracks[nextI()],A=lead,mode=want&&t===want?(hurry?'now':'pick'):undefined;if(!t?.an||t===A.t)return nextUp();
- try{await Promise.all([load(t),load(A.t)]);await mapOut(A.t);await mapOut(t);if(no!==planNo||lead!==A||mixing||!t.an)return;let p=decide(A,t,ctx.currentTime,mode,late);next={t,p};nextUp();const spec=await render(t,p,A);if(no!==planNo||lead!==A||mixing||!on)return;
+ try{await Promise.all([load(t),load(A.t)]);await mapOut(A.t);await mapOut(t);if(no!==planNo||lead!==A||mixing||!t.an)return;setTimeout(study,1500);let p=decide(A,t,ctx.currentTime,mode,late);next={t,p};nextUp();const spec=await render(t,p,A);if(no!==planNo||lead!==A||mixing||!on)return;
   /* rendering took a moment. If the way out has gone by, plan again from here */
   const gone=()=>p.out<A.beat(ctx.currentTime)/4+.2;if(gone())return replan(true);
   let perf=null;if(p.show){perf=await rehearse(A,t,p);if(no!==planNo||lead!==A||mixing||!on)return;if(gone())return replan(true);if(!perf)p={...p,kind:'cut',len:1,out:p.out+p.len-1,show:0}}
@@ -718,7 +718,7 @@ function frame(){requestAnimationFrame(frame);const t=performance.now()/1000,dt=
 function drop(p){dropN++;rage=1;brace=0;chorus=null;chorusT=performance.now()/1000+7+Math.random()*8;filmT=0;const f0=legAt(ctx?.currentTime||0)?.deck?.t.an;waves.push({big:1,hard:f0?heavy(f0):0,k:kickAt(f0,(legAt(ctx?.currentTime||0)?.deck?.beat(ctx.currentTime)||0)/4+2),id:++wn,x:W/2,y:H*.35,t:performance.now()/1000,p,slow:.4,fade:.32})}
 /* ---------- Controls ---------- */
 const nextI=()=>{for(let k=1;k<=tracks.length;k++){const i=(cur+k)%tracks.length;if(tracks[i].an)return i}return cur};
-function list(){if(!on&&!parked&&!tracks[cur]?.an)cur=Math.max(0,tracks.findIndex(t=>t.an));const q=$('q'),top=q.scrollTop;$('cnt').textContent=tracks.length+(tracks.length===1?' track':' tracks');q.replaceChildren(...tracks.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');n.textContent=t.name;if(t.artist){const a=document.createElement('span');a.textContent='  '+t.artist;n.append(a)}b.className='go';s.textContent=t.an?Math.round(t.an.bpm)+(t.an.key?'  '+keyName(t.an.key):''):t.state||'Waiting';b.append(n,s);b.disabled=!t.an;if(i===cur&&t.an)b.setAttribute('aria-current',true);if(t===want){s.textContent='Up next';li.className='soon'}b.title=!on?'Play this track':i===cur?'Playing':t===want?'Click again to mix now':'Mix into this track at the right moment';b.onclick=()=>on?mixTo(t):playNow(t);li.append(b);if(on&&t===want){const c=document.createElement('button');c.className='drop';c.textContent='Cancel';c.setAttribute('aria-label','Cancel '+t.name+' as the next song');c.onclick=unpick;li.append(c)}
+function list(){if(!on&&!parked&&!tracks[cur]?.an)cur=Math.max(0,tracks.findIndex(t=>t.an));const q=$('q'),top=q.scrollTop;$('cnt').textContent=tracks.length+(tracks.length===1?' track':' tracks');q.replaceChildren(...tracks.map((t,i)=>{const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('b'),s=document.createElement('small');n.textContent=t.name;if(t.artist){const a=document.createElement('span');a.textContent='  '+t.artist;n.append(a)}b.className='go';s.textContent=t.an?Math.round(t.an.bpm)+(t.an.key?'  '+keyName(t.an.key):''):t.state||'Waiting';b.append(n,s);b.disabled=!t.an;if(i===cur&&t.an)b.setAttribute('aria-current',true);if(t===want){s.textContent='Up next';li.className='soon'}else if(on&&picks&&!want&&t===picked&&t!==mixing?.t&&i!==cur){s.textContent='AI pick';li.className='soon'}b.title=!on?'Play this track':i===cur?'Playing':t===want?'Click again to mix now':on&&picks&&t===picked?pickWhy:'Mix into this track at the right moment';b.onclick=()=>on?mixTo(t):playNow(t);li.append(b);if(on&&t===want){const c=document.createElement('button');c.className='drop';c.textContent='Cancel';c.setAttribute('aria-label','Cancel '+t.name+' as the next song');c.onclick=unpick;li.append(c)}
  const x=document.createElement('button');x.textContent='×';x.className='x';x.setAttribute('aria-label','Take '+t.name+' out of the queue');x.disabled=on&&(t===lead?.t||t===mixing?.t);x.onclick=()=>unqueue(t);li.append(x);return li}));q.scrollTop=top;keep();credit();$('clear').disabled=!tracks.length;
  $('name').textContent=tracks[cur]?.name||'Nothing queued';$('play').disabled=!tracks[cur]?.an;nextUp();deckPaint()}
 $('play').onclick=()=>toggle();
@@ -781,7 +781,8 @@ function rewind(){if(!ready2move()||ctx.currentTime<winding)return;const n=ctx.c
  const to=n+dur+.12;flat(d);let sp=d.spec,sec=secOf(an,Math.max(0,back)*4);if(spot(sp,sec)===null)sp=plain(d.t);d.leap(to,spot(sp,sec),null,sp);d.hush=[n+.7*dur,to];bus.gain.setValueAtTime(1,to-.002);seen=-1;next=null;planNo++;setTimeout(()=>{if(on&&lead===d){cheer(1,'pogo');deckPaint();replan(true)}},(dur+.15)*1000)}
 /* two recorded sounds. The song steps back a little to let them through */
 const clips={};async function clip(k){if(!clips[k]){const b=await ctx.decodeAudioData(Uint8Array.from(atob(sounds[k]),c=>c.charCodeAt(0)).buffer),x=b.getChannelData(0);let i=0;while(i<x.length&&Math.abs(x[i])<.02)i++;clips[k]={b,from:Math.max(0,i/b.sampleRate-.004)}}return clips[k]}
-async function shout(k,g){const{b,from}=await clip(k),n=ctx.currentTime,s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=b;v.gain.value=g;s.connect(v);v.connect(master);s.start(n,from);const q=duck.gain;q.cancelScheduledValues(n);q.setTargetAtTime(.62,n,.02);q.setTargetAtTime(1,n+b.duration*.7,.25);cheer(1,k==='horn'?'pogo':undefined)}
+/* one voice each: a new tap cuts the last one off, like a pad on a sampler */
+const voices={};async function shout(k,g){const{b,from}=await clip(k),n=ctx.currentTime,o=voices[k];if(o){o.v.gain.setValueAtTime(g,n);o.v.gain.linearRampToValueAtTime(0,n+.006);o.s.stop(n+.01)}const s=ctx.createBufferSource(),v=ctx.createGain();s.buffer=b;v.gain.value=g;s.connect(v);v.connect(master);s.start(n,from);voices[k]={s,v};const q=duck.gain;q.cancelScheduledValues(n);q.setTargetAtTime(.62,n,.02);q.setTargetAtTime(1,n+b.duration*.7,.25);cheer(1,k==='horn'?'pogo':undefined)}
 
 /* ---------- Pads ---------- */
 /* cuts, muffle and reverb are amounts from 0 to 1. Tap for all of it, hold to turn it up slowly, tap again to undo */
@@ -821,7 +822,7 @@ async function sketch(t){if(t.wave||t.sketching||!t.an)return;t.sketching=1;try{
   const n=Math.ceil(ch.length/sr*RES),lo=new Float32Array(n),hi=new Float32Array(n),k=1-Math.exp(-TAU*170/sr),z=sr/RES;let l=0;for(let i=0;i<n;i++){let a=0,b=0;const e=Math.min(ch.length,(i+1)*z|0);for(let j=i*z|0;j<e;j++){l+=k*(ch[j]-l);const p=Math.abs(l),q=Math.abs(ch[j]-l);if(p>a)a=p;if(q>b)b=q}lo[i]=a;hi[i]=b;if(i%30000===29999)await pause()}/* let the loud parts of the song fill the height */for(const d of[lo,hi]){const z=Float32Array.from(d.filter((_,i)=>i%16===0)).sort(),m=255/(z[Math.floor(z.length*.985)]||1);for(let i=0;i<n;i++)d[i]=Math.min(255,d[i]*m)}t.wave={lo:Uint8Array.from(lo),hi:Uint8Array.from(hi)};await mapOut(t,b)}catch{t.wave=null}finally{setTimeout(()=>t.sketching=0,t.wave?0:4000)}}
 let over=null,bars0=null;
 function closeUp(){const t=songNow(),w=wc.clientWidth,h=wc.clientHeight;if(!w)return;const D=Math.min(2,devicePixelRatio||1);if(wc.width!==Math.round(w*D)||wc.height!==Math.round(h*D)){wc.width=Math.round(w*D);wc.height=Math.round(h*D)}const q=wg,u=moods[mood].ui;q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,w,h);if(!t?.an)return;if(!t.wave)sketch(t);
- const a=t.an,dur=a.dur,X=s=>s/dur*w,bx=b=>X(secOf(a,b*4)),st=5,n=Math.floor(w/st),mid=h/2,now=X(posNow(t)),f=a.form?.v===2?a.form:null;
+ const a=t.an,dur=a.dur,X=s=>s/dur*w,bx=b=>X(secOf(a,b*4)),st=5,n=Math.floor(w/st),mid=h/2,now=X(posNow(t)),f=a.form?.v>=2?a.form:null;
  /* one rounded bar every five pixels, kept until the size or song changes */
  if(t.wave&&(bars0?.t!==t||bars0.n!==n)){const v=[];for(let i=0;i<n;i++){const x=i/n*t.wave.lo.length,y=(i+1)/n*t.wave.lo.length;let m=0,c=0;for(let j=x|0;j<y;j++){m+=Math.max(t.wave.lo[j],t.wave.hi[j]*.8);c++}v.push(m/(c||1)/255)}const top=Math.max(...v)||1;bars0={t,n,v:v.map(z=>Math.max(.05,(z/top)**1.25))}}
  const r=region?.t===t?region:null;if(r){q.fillStyle=alpha(u[4],.28);q.beginPath();q.roundRect(bx(r.in/4),0,Math.max(4,X(r.len*60/a.bpm)),h,6);q.fill()}
@@ -873,14 +874,19 @@ function formOf(L,R,sr,an){const q=Math.max(1,Math.floor(sr/11025)),fs=sr/q,N=20
  const jump=b=>b>0&&b<nb?Math.abs(avg(en,b,b+2)-avg(en,b-2,b))/(Math.max(...en)||1):0,vote=[0,0,0,0];for(let b=2;b<nb-2;b++)vote[b%4]+=jump(b)/nb*40;for(const d of an.drops)vote[d%4]+=1.2;for(const[a,b]of hooks){vote[((a%4)+4)%4]+=.4;vote[b%4]+=.3}vote[(an.phr||0)%4]+=.5;const p4=vote.indexOf(Math.max(...vote)),onP=x=>Math.round((x-p4)/4)*4+p4;
  const out=[];for(const[a,b]of hooks){let s=Math.max(0,onP(a)),e=Math.min(nb,onP(b));if(e-s<8)e=s+8;const L=out.at(-1);if(L&&s<L[1]+1){L[1]=Math.max(L[1],e);continue}out.push([s,Math.min(nb,e)])}
  for(const h of out){const d=an.drops.find(d=>d>=h[0]-1&&d<=h[0]+6);h[2]=d===undefined?h[0]:onP(d)}
+ /* a fingerprint for finding songs that belong together: where the drums fall in a bar, how the sound is balanced, and which notes it uses */
+ const soundOf=()=>{const kk=f=>1-Math.exp(-2*Math.PI*f/sr),k1=kk(140),k2=kk(500),k3=kk(2000),k4=kk(6000),cell=bar*sr/16,start=an.off*sr-cell/4,cells=nb*16,Lo=new Float32Array(cells),Hi=new Float32Array(cells),T=[0,0,0,0,0],med=[...en].sort((a,b)=>a-b)[nb>>1]||0;let a=0,b=0,c=0,d=0;
+  for(let i=0;i<n;i++){const x=(L[i]+R[i])/2;a+=k1*(x-a);b+=k2*(x-b);c+=k3*(x-c);d+=k4*(x-d);const h=x-d,m=(i-start)/cell|0;T[0]+=a*a;T[1]+=(b-a)**2;T[2]+=(c-b)**2;T[3]+=(d-c)**2;T[4]+=h*h;if(m>=0&&m<cells){Lo[m]+=a*a;Hi[m]+=h*h}}
+  const beat=E=>{const o=new Array(16).fill(0);for(let k=1;k<cells;k++)if(en[k>>4]>=med)o[k%16]+=Math.max(0,Math.sqrt(E[k])-.85*Math.sqrt(E[k-1]));const s=Math.hypot(...o)||1;return o.map(v=>r2(v/s))},sum=T.reduce((x,y)=>x+y,0)||1,notes=new Array(12).fill(0);for(let s=0;s<ST;s++)for(let k=0;k<K;k++)notes[(52+k)%12]+=C[s*K+k];const top=Math.max(...notes)||1;
+  return{low:beat(Lo),high:beat(Hi),tone:T.map(v=>r2(10*Math.log10(v/sum+1e-6))),notes:notes.map(v=>r2(v/top))}};
  /* for loops: does the music at the end of a stretch flow back into its start, and is anyone singing across the join? */
  const raw=(a,b)=>{let t=0,x=0,y=0;for(let i=0;i<4;i++){const p=(a*8+i)*K,q=(b*8+i)*K;for(let k=0;k<K;k++){t+=C[p+k]*C[q+k];x+=C[p+k]**2;y+=C[q+k]**2}}return t/Math.sqrt(x*y||1)},r2=v=>Math.round(v*100)/100,seam=[1,2,4,8].map(L=>Array.from({length:nb},(_,b)=>b+L<nb?r2(raw(b,b+L)):0)),ref9=sorted[ST*.9|0]||1,
  edge=Array.from({length:nb+1},(_,b)=>r2(Math.min(1,((nm[b*8-1]||0)+(nm[b*8]||0))/2/ref9)));
- return{v:2,hooks:out,p4,voice:voice.map(r2),rep:rep.map(r2),seam,edge,bars:nb}}
+ return{v:3,sound:soundOf(),hooks:out,p4,voice:voice.map(r2),rep:rep.map(r2),seam,edge,bars:nb}}
 
 /* worked out once per song, just before it's needed, and kept with it */
 let ear=null,earJobs=0;const earDone={};
-async function mapOut(t,b=t.buf){const a=t.an;if(!a||a.form?.v===2)return a?.form;const x=t.pcm||b&&[0,1].map(c=>b.getChannelData(Math.min(c,b.numberOfChannels-1))),sr=t.pcm?SR:b?.sampleRate;if(!x)return null;const slim={off:a.off,bpm:a.bpm,bars:a.bars,drops:a.drops,phr:a.phr};let f=null;
+async function mapOut(t,b=t.buf){const a=t.an;if(!a||a.form?.v===3)return a?.form;const x=t.pcm||b&&[0,1].map(c=>b.getChannelData(Math.min(c,b.numberOfChannels-1))),sr=t.pcm?SR:b?.sampleRate;if(!x)return null;const slim={off:a.off,bpm:a.bpm,bars:a.bars,drops:a.drops,phr:a.phr};let f=null;
  try{if(ear===null){ear=new Worker(URL.createObjectURL(new Blob(['const formOf='+formOf+';onmessage=e=>{let r=null;try{r=formOf(...e.data.a)}catch{}postMessage({id:e.data.id,r})}'],{type:'text/javascript'})));ear.onmessage=e=>{earDone[e.data.id]?.(e.data.r);delete earDone[e.data.id]};ear.onerror=()=>{for(const i in earDone)earDone[i](null);ear=false}}
   if(ear)f=await new Promise(r=>{const id=++earJobs,c=x.map(v=>v.slice());earDone[id]=r;ear.postMessage({id,a:[c[0],c[1],sr,slim]},c.map(v=>v.buffer))})}catch{ear=false}
  f??=formOf(x[0],x[1],sr,slim);if(!f)return null;if(t.an===a){a.form=f;if(lib.includes(t))save(t)}return f}
@@ -935,7 +941,7 @@ async function rehearse(A,b,p){const now=ctx.currentTime,x0=A.timeOf(p.out*4,now
    Three questions, answered together: when does this song leave, where does the next one come in, and what carries us across?
    Leaving right after a chorus is best. Leaving just before one, or halfway through it, is the one thing a crowd never forgives. */
 let style='mixed',past=[],calmRun=0;const wow=new Set(['spin','brake','roll','tease','scratch','double','drop']);
-const formGuess=a=>a.form?.v===2?a.form:{hooks:a.drops.map(d=>[d,Math.min(a.bars,d+16),d]),p4:a.phr%4,voice:a.en.map(()=>.5),rep:a.en.map(()=>0),edge:[],seam:[[],[],[],[]],bars:a.bars};
+const formGuess=a=>a.form?.v>=2?a.form:{hooks:a.drops.map(d=>[d,Math.min(a.bars,d+16),d]),p4:a.phr%4,voice:a.en.map(()=>.5),rep:a.en.map(()=>0),edge:[],seam:[[],[],[],[]],bars:a.bars};
 /* how good is bar x as a place to leave? */
 function leaving(a,x,entry,goal){const f=formGuess(a),into=f.hooks.find(h=>x>h[0]&&x<h[1]),ended=f.hooks.some(h=>h[1]===x),soon=f.hooks.some(h=>h[2]>=x&&h[2]<x+12||h[0]>=x&&h[0]<x+12)||a.drops.some(d=>d>=x&&d<x+10),heard=f.hooks.filter(h=>h[0]>=entry-3&&h[1]<=x).length;
  let v=.45*(mean(a.en,x-8,x)-mean(a.en,x,x+8))-.45*(f.edge[x]||0)+((x-f.p4)%8===0?.1:0);if(ended)v+=1.2;if(into)v-=1.6;if(soon&&!(ended&&!f.hooks.some(h=>h[0]>x&&h[0]<x+6)))v-=1.8;if(f.hooks.length)v-=.55*Math.max(0,Math.min(goal,f.hooks.filter(h=>h[0]>=entry-3).length)-heard);if(x>a.bars-2)v-=.35;return v}
@@ -969,15 +975,35 @@ function decide(A,b,now,mode,late){const a=A.t.an,z=b.an,f=formGuess(a),g=formGu
 const remember=k=>{past=[k,...past].slice(0,6);calmRun=wow.has(k)?0:calmRun+1};
 
 /* ---------- Choosing a song ----------
-   A set breathes: it warms up, climbs, peaks and lets people rest. The next song is the one that fits the point we're at and still mixes well. */
-let picks=true,plays=0;const arc=[.45,.6,.75,.95,1,.85,.5,.65,.85,1,.7,.4];
+   Would these two sound right side by side? Five things decide it: tempo, notes in common, where the drums fall, the overall sound, and energy.
+   Then the best route through the whole list is worked out, so an odd one out isn't left for later. */
+let picks=true,plays=0,pickWhy='';
 const drive01=t=>t.an.push??=.55*mean(t.an.en,0,t.an.bars)+.25*mean(t.an.bl,0,t.an.bars)+.2*clamp((t.an.bpm-85)/70);
+const alike=(a,b)=>{let s=0,x=0,y=0;const n=a.length,ma=a.reduce((p,q)=>p+q,0)/n,mb=b.reduce((p,q)=>p+q,0)/n;for(let i=0;i<n;i++){const u=a[i]-ma,v=b[i]-mb;s+=u*v;x+=u*u;y+=v*v}return s/Math.sqrt(x*y||1)};
+/* how strange would it be to go from a to b? 0 is a perfect match. Each part is worth about 1 when it's clearly wrong */
+function strange(a,b,semis=0){const A=a.an,B=b.an,r=B.bpm/A.bpm,half=r>1.5||r<.67,g=Math.abs(Math.log2(fold(A.bpm,B.bpm))),u=A.form?.sound,v=B.form?.sound;
+ const tempo=Math.min(1.4,g<.03?g*2:g<.125?.06+(g-.03)*4:.44+(g-.125)*5)+(half?.25:0);
+ const k=tune(A,B,semis);let notes=k===null?.8:k?.3:0;if(u&&v){const at=s=>u.notes.map((_,i)=>u.notes[((i-s)%12+12)%12]),x=at(semis);let best=-1;for(const j of[0,1,-1]){const y=v.notes.map((_,i)=>v.notes[((i-j)%12+12)%12]);best=Math.max(best,alike(x,y)-(j?.15:0))}notes=.4*notes+.6*clamp((.85-best)/.8)}
+ const groove=u&&v&&!half?clamp((.95-(alike(u.low,v.low)*.6+alike(u.high,v.high)*.4))/.9):.55,sound=u&&v?clamp((Math.sqrt(u.tone.reduce((s,x,i)=>s+(x-v.tone[i])**2,0)/u.tone.length)-1)/5):.5,energy=clamp((Math.abs(drive01(a)-drive01(b))-.06)/.3);
+ return{tempo,notes,groove,sound,energy,sum:1.15*tempo+.8*notes+.8*groove+.6*sound+.6*energy+(A.loose||B.loose?.25:0)+(a.artist&&a.artist===b.artist?.35:0)}}
+/* the order that keeps every join as good as it can be. One bad join costs more than several fair ones */
+function route(c,rest,semis){const all=[c,...rest],n=all.length,M=all.map(()=>new Float64Array(n));for(let i=0;i<n;i++)for(let j=Math.max(1,i+1);j<n;j++)M[i][j]=M[j][i]=strange(all[i],all[j],i?0:semis).sum**2*(i?1:1.6);
+ let best=null,bv=1e9;const firsts=rest.map((_,i)=>i+1).sort((a,b)=>M[0][a]-M[0][b]).slice(0,6),d=(p,i,j)=>i<0||j>=p.length||j<0?0:M[p[i]][p[j]];
+ for(const f of firsts){const p=[0,f],left=new Set(rest.map((_,i)=>i+1));left.delete(f);while(left.size){let b=0,v=1e9;for(const x of left){const q=M[p.at(-1)][x];if(q<v){v=q;b=x}}p.push(b);left.delete(b)}
+  let go=true;for(let turn=0;go&&turn<40;turn++){go=false;
+   for(let i=1;i<n;i++)for(let j=i+1;j<n;j++)/* turn a stretch round */if(M[p[i-1]][p[j]]+(j+1<n?M[p[i]][p[j+1]]:0)<d(p,i-1,i)+d(p,j,j+1)-1e-9){for(let a=i,b=j;a<b;a++,b--)[p[a],p[b]]=[p[b],p[a]];go=true}
+   for(let i=1;i<n;i++){/* move one song somewhere better */const x=p[i],gain=d(p,i-1,i)+d(p,i,i+1)-(i+1<n?M[p[i-1]][p[i+1]]:0);let bj=-1,bg=1e-9;for(let j=0;j<n;j++){if(j===i||j===i-1)continue;const g=gain-(M[p[j]][x]+(j+1<n?M[x][p[j+1]]-M[p[j]][p[j+1]]:0));if(g>bg){bg=g;bj=j}}if(bj>=0){p.splice(i,1);p.splice(bj>i?bj:bj+1,0,x);go=true}}}
+  let v=0;for(let i=1;i<n;i++)v+=M[p[i-1]][p[i]];if(v<bv){bv=v;best=p}}
+ return best.slice(1).map(i=>all[i])}
 function pickNext(){const c=lead?.t;if(!c?.an)return null;let l=tracks.filter(t=>t!==c&&t.an);if(!l.length)return null;const fresh=l.filter(t=>!t.played);if(fresh.length)l=fresh;else{const old=[...l].sort((a,b)=>a.played-b.played);l=old.slice(0,Math.max(1,old.length>>1))}
- const by=[...tracks.filter(t=>t.an)].sort((a,b)=>drive01(a)-drive01(b)),rank=t=>by.length>1?by.indexOf(t)/(by.length-1):.5,goal=arc[plays%arc.length],loose={smooth:1.3,mixed:1,show:.6}[style];
- const cost=t=>{const j=tune(c.an,t.an,lead.spec.semis);return loose*(Math.min(1.1,Math.abs(Math.log2(fold(c.an.bpm,t.an.bpm)))*7)+(j===null?.45:j?.12:0))+1.3*Math.abs(rank(t)-goal)+(t.artist&&t.artist===c.artist?.35:0)};
- return l.reduce((a,b)=>cost(b)<cost(a)?b:a)}
+ const semis=lead.spec.semis,near=l.length>60?[...l].sort((a,b)=>strange(c,a,semis).sum-strange(c,b,semis).sum).slice(0,60):l,t=route(c,near,semis)[0],s=strange(c,t,semis),good=[['tempo',s.tempo,.12],['key',s.notes,.25],['groove',s.groove,.35],['sound',s.sound,.3],['energy',s.energy,.25]].filter(x=>x[1]<=x[2]).map(x=>x[0]);
+ pickWhy=good.length?'Matches the '+(good.length>1?good.slice(0,-1).join(', ')+' and '+good.at(-1):good[0]):'The closest fit left in the queue';return t}
 /* show the choice where the queue shows everything else: right after the current song */
-function lineUp(){if(!picks||want||!lead)return;const t=pickNext(),c=tracks[cur];if(!t||tracks[(cur+1)%tracks.length]===t)return;tracks=tracks.filter(x=>x!==t);tracks.splice(tracks.indexOf(c)+1,0,t);cur=tracks.indexOf(c);list()}
+let picked=null;function lineUp(){if(!picks||want||!lead)return;const was=picked,t=picked=pickNext(),c=tracks[cur];if(!t)return;if(tracks[(cur+1)%tracks.length]===t){if(was!==t)list();return}tracks=tracks.filter(x=>x!==t);tracks.splice(tracks.indexOf(c)+1,0,t);cur=tracks.indexOf(c);list()}
+/* listen to the rest of the queue in the background, one song at a time. If that turns up a better choice while there's time, take it */
+let studying=false;
+async function study(){if(studying||!picks||!on)return;studying=true;try{let n=0;for(;;){const t=tracks.find(t=>t.an&&!t.deaf&&t.an.form?.v!==3);if(!t||!on||!picks)break;try{let b=t.buf;if(!b&&!t.pcm)b=await new OfflineAudioContext(1,1,44100).decodeAudioData(await t.src());if(!await mapOut(t,b))t.deaf=1}catch{t.deaf=1}n++;await new Promise(r=>setTimeout(r,150))}
+  if(n&&on&&picks&&!want&&lead&&!mixing&&!region?.on&&(!next||next.p.out-lead.beat(ctx.currentTime)/4>10))replan()}finally{studying=false}}
 
 /* ---------- Small touches while a song plays ----------
    Now and then the song is thinned out before its own drop and everything stops for the last beat */
@@ -1058,8 +1084,8 @@ $('find').onsubmit=e=>{e.preventDefault();look(true)};
 $('ttl').onchange=()=>{const l=lists.find(x=>x.id===view);if(l){l.name=$('ttl').value.trim().slice(0,60)||'Untitled';keepLists();shelf()}};$('ttl').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('ttl').blur()}};
 $('file').onchange=async e=>{const f=[...e.target.files];e.target.value='';if(view==='find'||view==='demo')view='all';const n=(await addFiles(f)).length;note(n?n+(n===1?' song':' songs')+' added':'No audio files there')};
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',async e=>{e.preventDefault();const g=await addFiles([...e.dataTransfer.files],!$('pl').open);if(!$('pl').open&&g.length)enqueue(g)});
-$('clear').onclick=clearQueue;$('undo').onclick=unpick;const pickPaint=()=>{$('picks').setAttribute('aria-pressed',String(picks));$('picks').textContent=picks?'On':'Off'};try{picks=localStorage.getItem('headroom.picks')!=='no';const v=localStorage.getItem('headroom.style');if(['smooth','mixed','show'].includes(v))style=v}catch{}pickPaint();$('style').value=style;
-$('picks').onclick=()=>{picks=!picks;pickPaint();note(picks?'The DJ chooses what comes next':'Playing in your order');try{localStorage.setItem('headroom.picks',picks?'yes':'no')}catch{}if(!mixing)replan()};
+$('clear').onclick=clearQueue;$('undo').onclick=unpick;const pickPaint=()=>{$('picks').setAttribute('aria-pressed',String(picks));$('picks').textContent=picks?'On':'Off'};try{picks=localStorage.getItem('headroom.aipicks')!=='no';const v=localStorage.getItem('headroom.style');if(['smooth','mixed','show'].includes(v))style=v}catch{}pickPaint();$('style').value=style;
+$('picks').onclick=()=>{picks=!picks;pickPaint();note(picks?'The DJ chooses what comes next':'Playing in your order');try{localStorage.setItem('headroom.aipicks',picks?'yes':'no')}catch{}if(!mixing)replan()};
 $('style').onchange=e=>{style=e.target.value;try{localStorage.setItem('headroom.style',style)}catch{}if(!mixing)replan()};
 try{const v=localStorage.getItem('headroom.len');if(lengths[v])setLen=v}catch{}$('len').value=setLen;$('len').onchange=e=>{setLen=e.target.value;try{localStorage.setItem('headroom.len',setLen)}catch{}if(!mixing)replan()};
 /* what happens next, in plain words */
