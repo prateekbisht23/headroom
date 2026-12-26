@@ -108,7 +108,7 @@ It has no list of tricks. Fader positions, EQ, bass swap, blend length, loops, e
 3. **Listens.** The best 14 are rendered as real audio and scored again. The winner is played.
 4. **Keeps listening.** While the mix plays, it holds one bassline and one voice in front, evens out the volume, nudges drums that drift and leaves early if the songs don't get along.
 
-**Choosing the next song.** The current song is tried against every song in the queue that hasn't played, the best three are rendered in full, and the winner is next. The queue shows "Best of 49" beside it; hover to see why. The first time, it listens to the whole queue in the background, which takes a minute or two for 50 songs, and it remembers the result. Songs streamed from the Headroom set are weighed up a few at a time to save data. Choosing a song yourself always wins.
+**Choosing the next song.** The current song is tried against every song in the queue that hasn't played, the best three are rendered in full, and the winner is next. The queue shows "Best of 49" beside it; hover to see why. The first time, it listens to the whole queue in the background, which takes a minute or two for 50 songs, and it remembers the result. Songs streamed from the Headroom set are weighed up a few at a time to save data. The line under the song title shows each comparison as it happens. Choosing a song yourself always wins, and turning **DJ picks** off plays your order.
 
 **Learning your taste.** Rate a mix **Good** or **Bad** after it plays. After 8 ratings it starts to adjust, but only when that predicts ratings it hasn't seen better than its starting settings do. Ratings stay in your browser.
 
@@ -142,6 +142,15 @@ Chorus detection is a good guess, not a lyric sheet, and can miss one.
 - Songs are stored per browser and per address, so a library built on one address doesn't appear on another.
 - Songs with soft or live drumming are harder to line up.
 - Picking the right moment to change songs is still the weakest part of mixing.
+
+## Settings
+
+| Setting | Starts as | What it does |
+|---|---|---|
+| DJ picks | On | Tries the song playing with the rest of the queue and plays the best match next |
+| DJ style | Smooth | How often the DJ shows off between songs |
+| Song length | Two choruses | How long a song plays before the DJ looks for a way out |
+| Smart timing | Off | Finds beats more accurately in songs you add, see below |
 
 ## Smart timing (optional)
 
