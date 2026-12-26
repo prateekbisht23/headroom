@@ -62,6 +62,10 @@ Everyone has favourite moves, avoids repeating them, and sometimes copies a frie
 
 ## Playing songs
 
+**Straight away.** A new visitor gets the Headroom set: about 100 songs across hip hop, trap, R&B, house, techno and more. They come from Audius under Creative Commons licences and stream one at a time, so nothing is downloaded until it's about to play. The set steps aside once you queue five songs of your own, and stays in **Library → Headroom set**.
+
+**Search** next to the Library button finds songs in the queue by title, artist, style or BPM. Enter picks the first match. **Clear queue** is in the Library.
+
 **Your own, privately.** Open the **Library** and use **Add files**, or drop audio files on the page. Songs and playlists are stored in your browser and are never uploaded.
 
 **For every visitor.** Put the audio in `tracks/` and list it in `tracks/tracks.json`:
@@ -77,7 +81,9 @@ Everyone has favourite moves, avoids repeating them, and sometimes copies a frie
 
 Only commit music you made, have permission to share, or that is licensed for redistribution. Credit the artist where the licence asks for it.
 
-With no songs, the page plays three short demo tracks generated in code.
+Songs from Audius have an `aud` ID instead of a file, plus the licence, a link, and `an`: the beats, key and song structure worked out beforehand, so the page can plan mixes without downloading everything. Many are non-commercial licences, so replace those before using the site commercially. If an artist removes a song, it's skipped.
+
+If Audius can't be reached, the page plays three short demo tracks generated in code.
 
 ## Music from Audius
 
