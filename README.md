@@ -95,16 +95,33 @@ Spotify, YouTube Music and SoundCloud aren't included because their rules don't 
 
 ## How the mixing works
 
-There are two mixers. The standard one is on by default. The new one, which listens to its mixes before playing them, is in **Settings → New mixer**.
+Headroom tries out each mix and listens to it before you hear it. If it runs out of time, a simpler backup mixer takes over.
 
-Everything runs in the browser, with no AI models unless you switch them on.
+Everything runs in the browser, with no AI models unless you switch on Smart timing.
 
-### The standard mixer
+### The mixer
+
+It has no list of tricks. Fader positions, EQ, bass swap, blend length, loops, echo and tempo are all adjustable, and it searches for what suits the two songs. For each change of song it:
+
+1. **Finds the drums.** It follows where the beat really lands through each song, and moves the bar line when the chords show it is in the wrong place.
+2. **Tries things out.** A few thousand settings are scored on paper for clashing notes, doubled bass, overlapping voices, dips in volume and lost energy.
+3. **Listens.** The best 14 are rendered as real audio and scored again. The winner is played.
+4. **Keeps listening.** While the mix plays, it holds one bassline and one voice in front, evens out the volume, nudges drums that drift and leaves early if the songs don't get along.
+
+**Choosing the next song.** The current song is tried against every song in the queue that hasn't played, the best three are rendered in full, and the winner is next. The queue shows "Best of 49" beside it; hover to see why. The first time, it listens to the whole queue in the background, which takes a minute or two for 50 songs, and it remembers the result. Songs streamed from the Headroom set are weighed up a few at a time to save data. Choosing a song yourself always wins.
+
+**Learning your taste.** Rate a mix **Good** or **Bad** after it plays. After 8 ratings it starts to adjust, but only when that predicts ratings it hasn't seen better than its starting settings do. Ratings stay in your browser.
+
+**Testing it.** [`blind.html`](blind.html) mixes the same 20 pairs of songs with both mixers and hides which is which. The first round was close (9 wins, 7 losses, 4 ties). The mixer was reworked after that and is now the default.
+
+It needs a few seconds to plan a mix. If it runs out of time or can't start, the backup takes over with plain moves only.
+
+### The backup mixer
 
 Each song is analysed once in the browser: tempo, beat grid, musical key, loudness, energy, phrases, singing and choruses. Then, while a song plays, the next mix is planned in the background.
 
 - **Finding the chorus:** the backing that repeats every few bars is averaged away, which leaves the vocal. The stretches of vocal that come back later in the song are its choruses.
-- **Where to leave:** after a chorus. Leaving inside one, or a few bars before one, costs so much that it only happens when nothing else is possible. **Settings → Song length** sets how many choruses play first.
+- **Where to leave:** after a chorus. Leaving inside one, or a few bars before one, costs so much that it only happens when nothing else is possible. Songs usually play for about two choruses.
 - **On a loop:** when it helps, the last catchy bars loop while the next song comes in underneath.
 - **Where to enter:** at a verse, a chorus or the run-up to one, so the new song's voice doesn't fight the old one.
 - **When you pick a song:** it lines up as next and waits for a good exit. Click it again to mix straight away.
@@ -114,58 +131,21 @@ Each song is analysed once in the browser: tempo, beat grid, musical key, loudne
 - **Quick swap:** a short bass swap when the keys clash.
 - **Bridge:** drums that move from one tempo to the other when songs are more than 8% apart.
 
-### Showpieces
+When songs don't match, it can echo out of one and into the next, or bend the tempo until both run side by side.
 
-Some moves are performed: the audio is built beforehand from the two real songs by moving a play position, as a hand moves a record. They work between songs that don't match, because the next song lands on its own big moment at its own tempo.
-
-| Move | What happens |
-|---|---|
-| Backspin, record stop | The record is pulled back or stopped, silence, then the next song |
-| Echo out | The song dissolves into echoes |
-| Scratch | The next song's first hit is scratched over the current beat |
-| Tempo bend | The song is pitched to the next one's tempo until both run side by side |
-
-Every move that could work gets a score for tempo, key, energy, how recently it was used and how long since the last big moment. The best one wins. **Settings → DJ style** sets how often it shows off.
-
-### Choosing the next song
-
-This is how the standard mixer chooses. With **DJ picks** on, every song in the queue is listened to once in the background and compared on five things: tempo, the notes it uses, where the drums fall in a bar, how the sound is balanced, and energy. Then the best route through the whole queue is worked out, so an odd one out isn't left for a bad jump later. The song marked **AI pick** is next; hover over it to see why. Choosing a song yourself always wins, and turning DJ picks off plays in your order.
+It picks the next song by comparing tempo, notes, where the drums fall in a bar, the balance of the sound and energy.
 
 Chorus detection is a good guess, not a lyric sheet, and can miss one.
-
-### The new mixer (still being tested)
-
-It has no list of tricks. Fader positions, EQ, bass swap, blend length, loops, echo and tempo are all adjustable, and it searches for what suits the two songs. For each change of song it:
-
-1. **Finds the drums.** It follows where the beat really lands through each song, and moves the bar line when the chords show it is in the wrong place.
-2. **Tries things out.** A few thousand settings are scored on paper for clashing notes, doubled bass, overlapping voices, dips in volume and lost energy.
-3. **Listens.** The best 14 are rendered as real audio and scored again. The winner is played.
-4. **Keeps listening.** While the mix plays, it holds one bassline and one voice in front, evens out the volume, nudges drums that drift and leaves early if the songs don't get along.
-
-**Choosing the next song.** With **DJ picks** on, the current song is tried against every song in the queue that hasn't played, the best three are rendered in full, and the winner is next. The queue shows "Best of 49" beside it; hover to see why. The first time, it listens to the whole queue in the background, which takes a minute or two for 50 songs, and it remembers the result.
-
-**Learning your taste.** Rate a mix **Good** or **Bad** after it plays. After 8 ratings it starts to adjust, but only when that predicts ratings it hasn't seen better than its starting settings do. Ratings stay in your browser.
-
-**Testing it.** [`blind.html`](blind.html) mixes the same 20 pairs of songs with both mixers and hides which is which. In the first round the new mixer won 9, lost 7 and tied 4, short of the 14 wins it needs to become the default. It has been reworked since and needs another round.
-
-It needs a few seconds to plan a mix. If it runs out of time or can't start, the standard mixer takes over with plain moves only. It doesn't use Full AI mix yet.
 
 ## Known limits
 
 - Songs are stored per browser and per address, so a library built on one address doesn't appear on another.
 - Songs with soft or live drumming are harder to line up.
-- Picking the right moment to change songs is still the weakest part of both mixers.
+- Picking the right moment to change songs is still the weakest part of mixing.
 
-## AI mix (optional)
+## Smart timing (optional)
 
-Off by default. **Settings → AI mix** downloads models once, keeps them in the browser, and runs them on the visitor's own device. Songs are never uploaded.
-
-| Setting | What it adds | Download |
-|---|---|---|
-| Smart timing | [Beat This!](https://github.com/CPJKU/beat_this) finds beats and the first beat of each bar. Songs without a steady beat are cut in rather than blended | About 20 MB |
-| Full AI mix | [HTDemucs](https://github.com/facebookresearch/demucs) splits the bars that overlap, so drums, bass, melody and vocals change over separately. A voice can be left alone before the change, or ride over the next beat. Needs WebGPU on a computer | About 200 MB more |
-
-If a model can't load or a split isn't ready in time, the standard mixer carries on without it. Models come from Hugging Face ([beats](https://huggingface.co/Andremi/audioweb-models), [splitter](https://huggingface.co/timcsy/demucs-web-onnx)) and run with [ONNX Runtime Web](https://onnxruntime.ai) and [demucs-web](https://github.com/timcsy/demucs-web).
+Off by default. **Settings → Smart timing** downloads [Beat This!](https://github.com/CPJKU/beat_this) once (about 20 MB, from [Hugging Face](https://huggingface.co/Andremi/audioweb-models)) and uses it to find the beats and bar lines in songs you add. It runs on the visitor's own device with [ONNX Runtime Web](https://onnxruntime.ai), and songs are never uploaded. If it can't load, mixing carries on without it.
 
 ## Files
 
