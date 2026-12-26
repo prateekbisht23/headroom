@@ -35,15 +35,17 @@ Click a song in the queue to line it up next, or click it twice to mix into it n
 
 Click someone in the crowd and they turn round.
 
+Hold `3` to open up: the crowd backs off into a ring, turns to watch, and a few people dance inside it. Let go and everyone crashes back in.
+
 ## The venues
 
 | Venue | The set |
 |---|---|
 | Underground | A low, dark room with people on every side of the booth, and steel ribs that light up on the beat |
-| Rooftop | Golden hour over brick terraces, festoon lights and a folding table |
-| Mountain | Sunrise on a grassy ledge, speakers on tripods, tents behind |
-| Beach | Sunset over the sea, shade sails and a wooden booth |
-| Submerged | The abstract teal room |
+| Rooftop | Golden hour on a brick-walled terrace, festoon lights, drinks and friends chatting |
+| Sunrise | A mountain meadow after a hike: puffer jackets, beanies, a few backpacks, tents at the edges |
+| Sunset | A beach party: swimwear, straw hats, drinks, a parasol and surfboards |
+| Submerged | An underwater party: some masks and snorkels, bubbles, and a DJ in a diving helmet |
 
 Each venue in `moods` holds its colours and layout; its drawing lives in `sets`.
 
