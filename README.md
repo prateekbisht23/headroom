@@ -37,6 +37,19 @@ Click someone in the crowd and they turn round.
 
 Hold `3` to open up: the crowd backs off into a ring, turns to watch, and a few people dance inside it. Let go and everyone crashes back in.
 
+## The new mixer (being tested)
+
+Turn on **New mixer** in Settings. For each change of song it:
+
+1. finds where the drums really land in both songs,
+2. tries a few thousand ways to move the faders, EQ, loop and gap on paper,
+3. renders the best 14 as audio, listens to each and keeps the best,
+4. keeps listening while it plays: one bassline and one singer at a time, no holes in the volume, and an early exit if two songs don't get along.
+
+Rate a mix **Good** or **Bad** after it plays. After 8 ratings it starts adjusting to your taste, but only when that predicts ratings it hasn't seen better than before. Ratings stay in your browser.
+
+`blind.html` compares it with the current mixer without telling you which is which. If anything goes wrong, the current mixer takes over.
+
 ## The venues
 
 | Venue | The set |
