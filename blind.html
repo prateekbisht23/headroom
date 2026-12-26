@@ -456,7 +456,7 @@ function hands(p,t,ga,gb){/* gains of the six bands for each song at beat t */
 const needle=(p,t)=>p.loop&&t>=0?((t%(4*p.loop))-4*p.loop):p.end===3&&t<0&&t>=-4?(t<-2?-4+(t+4)%1:t<-1?-4+(t+2)%.5:-4+(t+1)%.25):t;
 /* ---------- What the ears listen for. Everything is a number where 0 is fine; pay and glue are good things ---------- */
 const NAMES=['clash','glue','bass','voices','dip','jump','pay','cutoff','loop','crowd','slow','stop','bend','limp','trick'];
-const W0={clash:-6,glue:4.5,bass:-1.6,voices:-1.9,dip:-1.3,jump:-1.1,pay:1.1,cutoff:-1.1,loop:-1.5,crowd:-.7,slow:-.4,stop:-.95,bend:-1.2,limp:-.9,trick:-1,place:1};
+const W0={clash:-6,glue:2,bass:-1.6,voices:-3,dip:-1.3,jump:-1.1,pay:1.1,cutoff:-1.1,loop:-1.5,crowd:-.7,slow:-.4,stop:-.95,bend:-1.2,limp:-.9,trick:-1,place:.6};
 /* how audible the quieter of two sounds is: half at 11 dB under, gone at 22 */
 const heard=(a,b)=>Math.max(0,1+10*Math.log10((Math.min(a,b)+1e-9)/(Math.max(a,b)+1e-9))/22),sing=(v,i)=>clamp(((v[i]||0)-.28)/.42);
 const ga=new Float32Array(NB),gb=new Float32Array(NB);
@@ -604,9 +604,9 @@ const kinds={blend:'blend',swap:'bass swap',drop:'on the drop',cut:'cut',bridge:
 const words=p=>[p.pre+p.post?`${p.pre+p.post}-beat ${p.glide?'tempo glide':'blend'}`:p.end?['','record stop','backspin','stutter'][p.end]:'straight in',p.loop&&`${p.loop}-bar loop underneath`,p.hush&&`${p.hush} beat${p.hush===1?'':'s'} of silence`,p.bass&&(p.bass<0?'early bass swap':'late bass swap'),p.echo&&'echo tail'].filter(Boolean).join(', ');
 function result(){hush8();$('test').hidden=true;$('done').hidden=false;const l=test.pairs.filter(p=>p.v&&p.v!=='skip'),c=k=>l.filter(p=>p.v===k).length,n=c('new'),o=c('old');$('bar').style.transform='scaleX(1)';$('n').textContent='Finished';$('score').textContent=`New ${n}, current ${o}, no difference ${c('same')}`;$('verdict').textContent=n>=14?'The new mixer passes: it needed 14 wins.':`The new mixer needed 14 wins, so it isn't ready to replace the current one.`;
  $('rows').replaceChildren(...l.map(p=>{const tr=document.createElement('tr');for(const x of[p.n.join(' into '),kinds[p.old?.kind]||'',p.new?.p?words(p.new.p):'',{new:'New',old:'Current',same:'No difference'}[p.v]]){const d=document.createElement('td');d.textContent=x;tr.append(d)}return tr}))}
-function begin(seed){test={v:2,seed:seed??Date.now()%1e9,pairs:[]};test.pairs=choose();rounds.clear();habits=[];keepTest();show()}
+function begin(seed){if(test?.v===2&&test.pairs.some(p=>p.v)){let l=[];try{l=JSON.parse(localStorage.getItem('headroom.blind.past'))||[]}catch{}memo('headroom.blind.past',[...l,test].slice(-10))}test={v:2,seed:seed??Date.now()%1e9,pairs:[]};test.pairs=choose();rounds.clear();habits=[];keepTest();show()}
 (async()=>{const l=(await store('readonly',q=>q.getAll())||[]).map(song).filter(t=>t.blob);songs8=l.filter(t=>t.an);if(songs8.length<4){say8('Making the demo songs, because there are none of yours in this browser');songs8=await madeDemos()}
- try{test=JSON.parse(localStorage.getItem('headroom.blind'))}catch{}if(test?.v!==2||!test.pairs?.length||!test.pairs.every(p=>p.k.every(byKey)))begin();else show()})();
+ try{test=JSON.parse(localStorage.getItem('headroom.blind'))}catch{}/* keep the votes from an earlier version: they still teach the mixer */if(test&&test.v!==2&&test.pairs?.some(p=>p.v)){let l=[];try{l=JSON.parse(localStorage.getItem('headroom.blind.past'))||[]}catch{}memo('headroom.blind.past',[...l,test].slice(-10))}if(test?.v!==2||!test.pairs?.length||!test.pairs.every(p=>p.k.every(byKey)))begin();else show()})();
 $('why').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.w;why.has(k)?why.delete(k):why.add(k);b.setAttribute('aria-pressed',why.has(k))};
 for(const i of[0,1])$('p'+i).onclick=()=>hear(i);for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>vote(+b.dataset.v);$('next').onclick=onward;$('again').onclick=()=>begin();$('copy').onclick=async()=>{await navigator.clipboard.writeText(JSON.stringify(test));$('copy').textContent='Copied'};
 addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey)return;if(e.key==='1')hear(0);if(e.key==='2')hear(1)});tick();
