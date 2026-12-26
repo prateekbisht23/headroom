@@ -126,8 +126,6 @@ Some moves are performed: the audio is built beforehand from the two real songs 
 | Backspin, record stop | The record is pulled back or stopped, silence, then the next song |
 | Echo out | The song dissolves into echoes |
 | Scratch | The next song's first hit is scratched over the current beat |
-| Cue tease | The next song's hit is stabbed in and stuttered before it lands |
-| Loop roll | A bar is halved again and again, climbing in pitch and moving to the next tempo |
 | Tempo bend | The song is pitched to the next one's tempo until both run side by side |
 
 Every move that could work gets a score for tempo, key, energy, how recently it was used and how long since the last big moment. The best one wins. **Settings → DJ style** sets how often it shows off.
