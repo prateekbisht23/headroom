@@ -46,6 +46,8 @@ Turn on **New mixer** in Settings. For each change of song it:
 3. renders the best 14 as audio, listens to each and keeps the best,
 4. keeps listening while it plays: one bassline and one singer at a time, no holes in the volume, and an early exit if two songs don't get along.
 
+With **DJ picks** on, it also chooses the next song by mixing: the current song is tried against every song left in the queue it has listened to, the best three are played out in full, and the winner is taken. The queue shows "Best of 49" next to it.
+
 Rate a mix **Good** or **Bad** after it plays. After 8 ratings it starts adjusting to your taste, but only when that predicts ratings it hasn't seen better than before. Ratings stay in your browser.
 
 `blind.html` compares it with the current mixer without telling you which is which. If anything goes wrong, the current mixer takes over.
